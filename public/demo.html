@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>WinUI on Web replacement fixture</title><link rel="stylesheet" href="demo.css"></head>
+<body data-wow-replacer-view="demo">
+<div id="app"></div>
+<main id="demo-content">
+<h1>HTML 控件对照</h1>
+<div id="scroll-sample"><div>Scrollbar test</div></div><form id="sample">
+  <label class="demo-field">Text <input id="sample-text" name="title" value="Old" required maxlength="40"></label>
+  <label class="demo-field">Textarea <textarea name="notes" rows="3">Hello</textarea></label>
+  <label><input name="enabled" id="sample-check" type="checkbox"> Checkbox</label>
+  <label><input name="switch" type="checkbox" role="switch"> Switch</label>
+  <label><input name="choice" type="radio" value="a" checked> A</label>
+  <label><input name="choice" type="radio" value="b"> B</label>
+  <label class="demo-field">Number <input name="count" type="number" value="2" min="0" max="20"></label>
+  <label class="demo-field">Range <input name="level" type="range" value="3" min="0" max="10"></label>
+  <label class="demo-field">Select <select id="sample-select" name="color"><option>Red</option><option>Green</option><option>Blue</option></select></label>
+  <label class="demo-field">Date <input name="date" type="date" value="2026-12-13"></label>
+  <label class="demo-field">Progress <progress value="3" max="10"></progress></label>
+  <label class="demo-field">Meter <meter value="3" max="10"></meter></label>
+  <div class="demo-actions"><button id="submit" type="submit">提交</button><button type="reset">恢复默认</button>
+  <a href="#next"><span>普通链接</span></a></div>
+</form>
+<div id="search-sizing">
+  <form id="stretch-search" role="search"><input id="hero-query" type="search" aria-label="Search"><button id="hero-mic" type="button" aria-label="Voice search"><svg viewBox="0 0 16 16" width="16" height="16"><circle cx="8" cy="8" r="4"/></svg></button><button id="hero-go" type="button" aria-label="Submit search"><svg viewBox="0 0 16 16" width="16" height="16"><path d="M1 1L15 15" stroke="currentColor"/></svg></button></form>
+  <form id="textarea-search" action="/search"><textarea name="q" id="hero-textarea" rows="1" aria-label="Search"></textarea></form>
+</div>
+<button id="a11y-icon" type="button" title="Search icon tooltip"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">Search</span></button>
+<h2 id="next">结果</h2><pre id="result" aria-live="polite"></pre>
+</main>
+<script src="demo.js"></script><script src="extension.js"></script></body></html>

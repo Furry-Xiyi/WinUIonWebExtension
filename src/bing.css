@@ -1,0 +1,499 @@
+/* Layout for the live Bing document. Controls, brushes and interaction states
+   come from winuionweb inside each shadow root. */
+:root[data-wow-bing-page]:not([data-wow-bing-page=home]) {
+  --wow-gap: 16px;
+  --wow-width: min(1260px, 100% - 2 * var(--wow-gap));
+  background-color: var(--wow-bing-SolidBackgroundFillColorBaseBrush) !important;
+}
+:root[data-wow-bing-page]:not([data-wow-bing-page=home]) body {
+  min-width:0 !important;
+  background-color:var(--wow-bing-SolidBackgroundFillColorBaseBrush) !important;
+}
+/* Native footer and sticky-header decoration can change after reaching the
+   end. Do not let the browser pick a new scroll anchor in that short zone. */
+:root[data-wow-bing-page=results][data-wow-bing-near-end] {overflow-anchor:none!important}
+[data-wow-bing-surface] {
+  isolation:isolate !important;
+  background-color:transparent !important;
+  box-shadow:none !important;
+}
+[data-wow-bing-surface]:not([data-wow-bing-surface=header]):not([data-wow-bing-surface=account]):not([data-wow-bing-surface=overview-panel]) {position:relative !important}
+[data-wow-bing-surface-host] {
+  display:block !important;
+  position:absolute !important;
+  inset:0 !important;
+  pointer-events:none !important;
+  z-index:-1 !important;
+}
+[data-wow-bing-page] #b_header[data-wow-bing-surface=header] {
+  min-width:0 !important;
+  width:var(--wow-width) !important;
+  box-sizing:border-box !important;
+  margin-inline:auto !important;
+  border:none !important;
+  z-index:100;
+}
+[data-wow-bing-page] body:not(.b_pinhead) #b_header[data-wow-bing-surface=header] {
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr) auto;
+  grid-template-rows:auto auto;
+  row-gap:6px;
+  position:relative !important;
+  margin-top:20px !important;
+  padding:10px 16px 8px !important;
+  height:auto !important;
+}
+[data-wow-bing-page] #b_header[data-wow-bing-surface] #est_switch_keepH {display:none !important}
+[data-wow-bing-page] #b_header[data-wow-bing-surface] #est_switch {
+  position:static !important;
+  width:auto !important;
+  height:auto !important;
+  margin:0 0 0 192px !important;
+  grid-area:1/1;
+  align-self:center;
+  justify-self:start;
+  z-index:2;
+}
+[data-wow-bing-page] #b_header[data-wow-bing-surface] #id_h {
+  margin:0 !important;
+  grid-area:1/2;
+  align-self:center;
+  justify-self:end;
+  float:none !important;
+  right:auto !important;
+  top:auto !important;
+  z-index:4;
+}
+[data-wow-bing-page] body:not(.b_pinhead) #b_header[data-wow-bing-surface] #sb_form {
+  display:contents !important;
+}
+[data-wow-bing-page] #b_header[data-wow-bing-surface] .b_logoArea {
+  grid-area:1/1;
+  display:flex !important;
+  justify-self:start;
+  align-self:center;
+  align-items:center;
+  gap:9px;
+  width:auto !important;
+  margin:0 !important;
+  padding:0 !important;
+  text-decoration:none !important;
+}
+[data-wow-bing-page] #b_header[data-wow-bing-surface] .b_logoArea:has([data-wow-bing-wordmark]) .b_logo { position:absolute !important;clip-path:inset(50%) }
+[data-wow-bing-page] #b_header[data-wow-bing-surface] .b_scopebar {
+  grid-area:3/1/4/-1;
+  margin:0 !important;
+  padding:0 !important;
+  width:auto !important;
+  min-width:0 !important;
+  border:none !important;
+  background:transparent !important;
+}
+[data-wow-bing-page] #b_header[data-wow-bing-surface] .b_scopebar > ul {
+  width:100% !important;
+  margin:0 !important;
+  padding:0 !important;
+  box-sizing:border-box !important;
+}
+[data-wow-bing-page] #b_header[data-wow-bing-surface] .b_scopebar:has(#fltIdtCon) > ul {
+  width:calc(100% - 102px) !important;
+}
+[data-wow-bing-page] #b_header[data-wow-bing-surface] #fltIdtCon {right:0 !important;background:transparent !important}
+[data-wow-bing-page] #b_header[data-wow-bing-surface] [data-wow-bing-search] {
+  grid-area:2/1/3/-1;
+  display:flex !important;
+  align-items:center;
+  gap:6px;
+  position:relative !important;
+  margin:0 !important;
+  padding:0 !important;
+  width:min(100%,856px) !important;
+  box-sizing:border-box !important;
+  min-width:0 !important;
+  height:40px !important;
+  background:transparent !important;
+  border:0 !important;
+  box-shadow:none !important;
+  border-radius:0 !important;
+  overflow:visible !important;
+  z-index:3;
+}
+[data-wow-bing-page] #b_header [data-wow-bing-query] {
+  --wow-query-font:16px/22px "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+  --wow-query-inline-inset:11px;
+  --wow-query-edit-height:38px;
+  display:block !important;
+  flex:1 1 auto;
+  min-width:0;
+  height:40px;
+}
+[data-wow-bing-page] #b_header [data-wow-bing-query] #sb_form_q {
+  margin:0 !important;
+  padding:0 var(--wow-query-inline-inset) !important;
+  box-sizing:border-box !important;
+  width:100% !important;
+  min-width:0 !important;
+  font:var(--wow-query-font) !important;
+  color:var(--wow-bing-TextFillColorPrimaryBrush) !important;
+  background:transparent !important;
+  border:0 !important;
+  outline:none !important;
+  box-shadow:none !important;
+}
+/* The normal search input fills the editing area. While composing, the
+   library anchors a single intrinsic text line at the real frame's bottom. */
+[data-wow-bing-page] #b_header [data-wow-bing-query] #sb_form_q:not(.is-ime-anchor) {
+  height:var(--wow-query-edit-height) !important;
+}
+[data-wow-bing-page] #b_header [data-wow-bing-search] :is(#sb_clt,.mic_cont,.sbi_b,#sb_search) {
+  margin:0 !important;
+  flex:none;
+}
+[data-wow-bing-page] #b_header [data-wow-bing-search] #sb_search { order:10;margin-right:4px !important; }
+[data-wow-bing-page] #b_header [data-wow-bing-search] :is(#sb_search,#sb_go_par,#sb_form_go):not([data-wow-bridge-native]) {
+  width:36px !important;
+  height:32px !important;
+  margin-block:0 !important;
+  padding:0 !important;
+  line-height:32px !important;
+}
+/* The normal search input fills the editing area. While composing, the
+   library anchors a single intrinsic text line at the real frame's bottom. */
+[data-wow-bing-page] #b_header [data-wow-bing-query] #sb_form_q:not(.is-ime-anchor) {
+  height:var(--wow-query-edit-height) !important;
+}
+[data-wow-bing-page] #b_header [data-wow-bing-search] :is(#sb_clt,.mic_cont,.sbi_b,#sb_search) {
+  position:relative !important;
+  z-index:1;
+}
+[data-wow-bing-page] #b_header #est_switch:has([data-wow-bing-region]) :is(#est_cn,#est_en) {display:none !important}
+[data-wow-bing-page] #b_header [data-wow-bing-region] {display:block;width:110px;height:32px}
+[data-wow-bing-page] #b_header [data-wow-bing-search] #sb_form_q {text-indent:0 !important}
+[data-wow-bing-page] #b_header #sb_go_par:has([data-wow-bing-control=search-go]) #b_icon_spyglass {display:none !important}
+/* Keep the visible replacement in the search row, not in the original input's baseline box. */
+[data-wow-bing-page] #b_header [data-wow-bing-search] :is(#sb_search,#sb_go_par):has([data-wow-bing-control=search-go]) {
+  display:flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  box-sizing:border-box !important;
+  width:36px !important;
+  height:32px !important;
+  min-height:0 !important;
+  align-self:center !important;
+  padding:0 !important;
+}
+[data-wow-bing-page] #b_header [data-wow-bing-search] #sb_go_par > [data-wow-bing-control=search-go] {
+  display:block !important;
+  position:static !important;
+  transform:none !important;
+  margin:0 !important;
+  flex:0 0 36px !important;
+  width:36px !important;
+  height:32px !important;
+}
+[data-wow-bing-page] #b_header [data-wow-bing-search] #sw_as {
+  position:absolute !important;
+  top:100% !important;
+  left:0 !important;
+  width:100% !important;
+  margin:0 !important;
+  z-index:10;
+}
+/* Keep Bing's positioning and accessibility metadata while the package ToolTip
+   owns that specific hint. The partner microphone paints an extra arrow. */
+[data-wow-bing-page] #sb_form :is([data-wow-bing-tip],.mic_cont[data-wow-bing-tip] .b_icon)::before,
+[data-wow-bing-page] #sb_form :is([data-wow-bing-tip],.mic_cont[data-wow-bing-tip] .b_icon)::after {
+  content:none !important;
+}
+[data-wow-bing-page] body.b_pinhead #b_header[data-wow-bing-surface] {
+  inset-inline:0 !important;
+  width:100% !important;
+  background:var(--wow-bing-SolidBackgroundFillColorBaseBrush) !important;
+  padding-inline:var(--wow-gap) !important;
+}
+[data-wow-bing-page] body.b_pinhead #b_header[data-wow-bing-surface] #sb_form {
+  display:flex !important;
+  align-items:center;
+  gap:16px;
+  width:min(1020px,100% - 280px) !important;
+  margin:0 !important;
+}
+[data-wow-bing-page] body.b_pinhead #b_header [data-wow-bing-wordmark] {display:none}
+[data-wow-bing-page] body.b_pinhead #b_header #id_h {position:absolute !important;right:16px !important}
+
+/* Light DOM stays in document order. A package Grid hosts the two live columns. */
+[data-wow-bing-page=results] #b_content {
+  width:var(--wow-width) !important;
+  min-width:0 !important;
+  margin:14px auto 0 !important;
+  padding:0 !important;
+  box-sizing:border-box !important;
+}
+/* When Bing pins the search header, its original flow spacer drops our
+   added top margin. Keep the document height stable through that switch. */
+[data-wow-bing-page=results] body.b_pinhead:has(#b_header[data-wow-bing-surface=header]) #b_content {
+  padding-block-start:20px!important
+}
+[data-wow-bing-columns] { display:block; width:100%; min-width:0 }
+[data-wow-bing-columns] > :is(main,aside) {display:block !important;min-width:0;max-width:100%;align-self:start}
+[data-wow-bing-columns] > main {grid-area:1/1}
+[data-wow-bing-columns] > aside {grid-area:2/1}
+[data-wow-bing-columns][data-wow-bing-split] > aside {grid-area:1/2}
+/* Weather and other full-width answers may wrap the results in a desktop-
+   sized column. Let that column and its nested rail follow the actual grid. */
+[data-wow-bing-page=results] #b_content #b_mcw {
+  box-sizing:border-box !important;
+  min-width:0 !important;
+  max-width:100% !important;
+}
+[data-wow-bing-page=results] #b_mcw > aside #b_context {
+  height:auto !important;
+  min-height:0 !important;
+}
+[data-wow-bing-page=results] #b_tween {
+  box-sizing:border-box !important;
+  width:100% !important;
+  height:auto !important;
+  padding:0 !important;
+  margin:0 0 10px !important;
+}
+[data-wow-bing-page=results] :is(#b_results,#b_context) {
+  width:100% !important;
+  min-width:0 !important;
+  max-width:100% !important;
+  box-sizing:border-box !important;
+  margin:0 !important;
+  padding:0 !important;
+}
+[data-wow-bing-page=results] #b_results > li {box-sizing:border-box !important;max-width:100% !important}
+[data-wow-bing-page=results] #b_results > li[data-wow-bing-surface=result] {
+  width:100% !important;
+  padding:16px !important;
+  margin:0 0 12px !important;
+  border:0 !important;
+}
+[data-wow-bing-page=results] #b_results [data-wow-bing-surface=result] :is(.b_caption,.b_rcGbMod,.b_imgcap_altitle,.b_imgcap_main,.b_tpcn,.tptxt,.tpmeta,.b_attribution) {
+  min-width:0 !important;
+  max-width:100% !important;
+}
+[data-wow-bing-page=results] #b_results [data-wow-bing-surface=result] :is(.b_caption,.b_rcGbMod) {
+  width:auto !important;
+  padding-bottom:0 !important;
+}
+[data-wow-bing-page=results] #b_results [data-wow-bing-surface=result] h2 {
+  margin:2px 0 5px !important;
+  overflow-wrap:anywhere;
+}
+[data-wow-bing-page=results] #b_results [data-wow-bing-surface=result] .b_caption > p {
+  color:var(--wow-bing-TextFillColorPrimaryBrush) !important;
+  overflow-wrap:anywhere;
+  -webkit-line-clamp:unset !important;
+  max-height:none !important;
+  height:auto !important;
+}
+[data-wow-bing-page=results] #b_results .b_rcGbModCards {
+  margin-inline:0 !important;
+  padding-inline:0 !important;
+  gap:12px !important;
+  width:100% !important;
+  height:auto !important;
+  flex-wrap:wrap;
+}
+[data-wow-bing-page=results] #b_results .b_rcGbModCards > div {
+  width:auto !important;
+  margin:0 !important;
+  min-width:0;
+  flex:1 1 260px !important;
+}
+[data-wow-bing-page=results] #b_results .b_rcGbModCard {
+  width:100% !important;
+  margin:0 !important;
+  box-sizing:border-box !important;
+}
+[data-wow-bing-page=results] #b_context > li:has([data-wow-bing-surface=side]) {
+  box-sizing:border-box !important;
+  margin:0 0 12px !important;
+  padding:0 !important;
+  width:100% !important;
+}
+[data-wow-bing-page=results] #b_context [data-wow-bing-surface=side] {
+  margin:0 !important;
+  padding:16px !important;
+  width:100% !important;
+  box-sizing:border-box !important;
+}
+/* Keep the source link at its measured width only when it participates
+   in layout. An absolute, hidden link would otherwise span the card padding. */
+[data-wow-bing-page=results] #b_context [data-wow-bing-surface=side] :is(.richrsrailsugwrapper,.richrsrailsuggestion,.richrsrailsuggestion > a:not([data-wow-bridge-native]:not([data-wow-bridge-measure]))) {
+  width:100% !important;
+  min-width:0 !important;
+  box-sizing:border-box !important;
+}
+[data-wow-bing-page=results] #b_context .richrsrailtitle {font-weight:600}
+[data-wow-bing-page=results] #b_results .b_pag {overflow-x:auto}
+[data-wow-bing-page=results] #b_results .b_pag > nav {width:max-content;min-width:100%}
+[data-wow-bing-page=dictionary] .bd_result_full.contentPadding { padding:0 !important;min-width:0 !important }
+[data-wow-bing-page=dictionary] .content.b_cards {
+  box-sizing:border-box !important;
+  width:var(--wow-width) !important;
+  margin:16px auto !important;
+  padding:0 !important;
+}
+[data-wow-bing-page=dictionary] .content.b_cards :is(.rs_area,.lf_area,.qdef,.df_div,#webid,.def_fl,.hd_area) {
+  box-sizing:border-box !important;
+  min-width:0 !important;
+  max-width:100% !important;
+  overflow-wrap:anywhere;
+}
+[data-wow-bing-page=dictionary] .content.b_cards .lf_area { width:min(780px,100%) !important }
+[data-wow-bing-page=dictionary] .content.b_cards .rs_area {width:100% !important}
+[data-wow-bing-page=dictionary] .content.b_cards .qdef {
+  width:100% !important;
+  height:auto !important;
+  overflow:visible !important;
+  padding:18px !important;
+}
+[data-wow-bing-page=dictionary] .content.b_cards :is(.def_fl,.bd_clickable_text) {
+  white-space:normal !important;
+  text-overflow:clip !important;
+  height:auto !important;
+  max-height:none !important;
+  -webkit-line-clamp:unset !important;
+}
+/* Bing fixes idioms at 510px and bilingual definitions at 552px. Fit the
+   available text column including its indentation and the example pager. */
+@media(max-width:640px) {
+  [data-wow-bing-page=dictionary] .lf_area :is(.li_id,.b_pag,#defid table,#defid .def_fl,#defid .de_li1,#defid .df_cr_w) {
+    box-sizing:border-box !important;
+    width:auto !important;
+    max-width:100% !important;
+  }
+  [data-wow-bing-page=dictionary] .lf_area :is(.idm_s,.li_sens,.idmdef_li,.def_pa,.se_div) {
+    box-sizing:border-box !important;
+    max-width:100% !important;
+    overflow-wrap:anywhere;
+  }
+}
+[data-wow-bing-page]:not([data-wow-bing-page=home]) #b_footer {
+  box-sizing:border-box !important;
+  min-width:0 !important;
+  max-width:100% !important;
+}
+@media (max-width:760px) {
+  :root[data-wow-bing-page]:not([data-wow-bing-page=home]) {--wow-gap:8px}
+  [data-wow-bing-page] body:not(.b_pinhead) #b_header[data-wow-bing-surface=header] {
+    margin-top:8px !important;
+    padding:6px 10px !important;
+  }
+  [data-wow-bing-page] #b_header[data-wow-bing-surface] #est_switch {
+    grid-area:2/1/3/-1;
+    margin:0 !important;
+  }
+  [data-wow-bing-page] #b_header[data-wow-bing-surface] [data-wow-bing-search] {grid-area:3/1/4/-1}
+  [data-wow-bing-page] #b_header[data-wow-bing-surface] .b_scopebar {grid-area:4/1/5/-1}
+  [data-wow-bing-page] body.b_pinhead #b_header[data-wow-bing-surface] #sb_form {width:100% !important}
+  [data-wow-bing-page] body.b_pinhead #b_header[data-wow-bing-surface] #id_h {position:static !important}
+  [data-wow-bing-page] body.b_pinhead #b_header[data-wow-bing-surface=header] {height:auto !important}
+  [data-wow-bing-page=results] #b_results > li[data-wow-bing-surface=result] {padding:12px !important}
+  [data-wow-bing-page=results] #b_results > li.b_ans {overflow-x:auto}
+  [data-wow-bing-page=results] #b_footer > * {margin-inline:0 !important;max-width:100% !important}
+  [data-wow-bing-page=dictionary] .content.b_cards .sidebar {margin:0 !important;max-width:100%}
+}
+@media (max-width:500px) {
+  [data-wow-bing-page] #b_header [data-wow-bing-search] {gap:2px !important}
+  [data-wow-bing-page=results] #b_mcw #b_topw:has(.wzc-day) {max-width:100% !important}
+  [data-wow-bing-page=results] #b_mcw #b_topw .b_wpt_container:has(.wzc-day) {padding-inline:0 !important}
+  [data-wow-bing-page=results] #b_mcw #b_topw .mgrid:has(.wzc-day) {min-width:0 !important}
+}
+@media(forced-colors:active) {
+  [data-wow-bing-page] #b_header [data-wow-bing-query] #sb_form_q:focus {outline:2px solid Highlight !important}
+}
+[data-wow-bing-page=results] #b_content > main {display:block !important;min-width:0 !important;max-width:100% !important}
+[data-wow-bing-page=results] #b_results .b_algo :is(.tptxt,.tpmeta,.b_attribution,cite) {
+  white-space:nowrap !important;
+  overflow:hidden !important;
+  text-overflow:ellipsis !important;
+}
+[data-wow-bing-page=results] #b_results .b_algo .b_tpcn > a {min-width:0}
+[data-wow-bing-page=results] #b_results .b_algo .tpic {flex:none}
+[data-wow-bing-page=results] #b_results .b_rcGbModCard {border-radius:8px !important}
+[data-wow-bing-page=media] #b_content :is(#rfPane,#vm_c,#vm_res) {
+  min-width:0 !important;
+  max-width:100% !important;
+}
+@media(max-width:1199px) {
+  [data-wow-bing-page=results] #b_results .b_algo .b_vlist2col.b_deep {
+    display:flex !important;
+    flex-wrap:wrap !important;
+    gap:0 16px !important;
+  }
+  [data-wow-bing-page=results] #b_results .b_algo .b_vlist2col.b_deep > ul {
+    box-sizing:border-box !important;
+    flex:1 1 260px !important;
+    width:auto !important;
+    min-width:0 !important;
+    max-width:100% !important;
+  }
+  [data-wow-bing-page=media] #b_content #vm_c .dgControl {
+    width:100% !important;
+    margin-inline:0 !important;
+  }
+  [data-wow-bing-page=media] #b_content #vm_c .dg_b {
+    box-sizing:border-box !important;
+    width:100% !important;
+    padding-inline:8px !important;
+  }
+  [data-wow-bing-page=media] #b_content #vm_c .dgControl_list {
+    width:auto !important;
+    height:auto !important;
+    display:flex !important;
+    flex-wrap:wrap !important;
+    gap:10px;
+    margin-inline:0 !important;
+    justify-content:center;
+  }
+  [data-wow-bing-page=media] #b_content #vm_c .dgControl_list > li {min-width:0 !important;max-width:100% !important;padding:0 !important;margin:0 !important}
+  [data-wow-bing-page=media] #b_content #vm_c :is(.iuscp,.imgpt,.iusc,.img_cont,.infopt,.inflnk) {max-width:100% !important;margin-inline:auto}
+  [data-wow-bing-page=media] #b_content #vm_c .tvsr {padding-inline:12px !important}
+  [data-wow-bing-page=media] #b_content #vm_c .tvsr .mccw {
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr)) !important;
+    justify-items:center;
+  }
+  [data-wow-bing-page=media] #b_content #vm_c .tvsr :is(.mmlp,.mc_vtvc,.mc_vtvc_link,.mc_vtvc_con_rc) {max-width:100% !important;min-width:0 !important}
+  [data-wow-bing-page=results] #b_results .b_rs {width:100% !important;max-width:100% !important}
+  [data-wow-bing-page=results] #b_results .b_rs .b_vList {display:grid !important;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:8px}
+  [data-wow-bing-page=results] #b_results .b_rs .b_vList > li {margin:0 !important;width:100% !important}
+}
+/* Bing paints the same summary background on all three nested containers. */
+[data-wow-bing-page=results] :is(#b_results,#b_topw) :is(.cards:has(> [data-wow-bing-surface=summary]),[data-wow-bing-surface=summary],[data-wow-bing-surface=summary] > .developer_answercard_wrapper) {
+  background:transparent !important;
+  border:0 !important;
+  border-radius:4px !important;
+  box-shadow:none !important;
+}
+/* The decorative lower fade is independent from Bing’s clipped summary content. */
+[data-wow-bing-page=results] [data-wow-bing-surface=summary] .rdShadowClass {
+  display:none !important;
+  background:none !important;
+  box-shadow:none !important;
+}
+[data-wow-bing-page=results] #b_results .gs_Grid:has([data-wow-bing-surface=summary]) {
+  width:100% !important;
+  margin-inline:0 !important;
+}
+[data-wow-bing-page=results] #b_results .developer_answercard_wrapper:has([data-wow-bing-surface-host]),
+[data-wow-bing-page=results] #b_results [data-wow-bing-surface=summary] > .developer_answercard_wrapper {
+  padding-inline:16px !important;
+  overflow-wrap:anywhere;
+}
+
+
+/* Hide only the hint paint on nodes actually adapted by ToolTip. */
+[data-wow-bing-page] :is(.id_tooltip_container [data-wow-bing-tip],#id_h [data-wow-bing-tip])::before,
+[data-wow-bing-page] :is(.id_tooltip_container [data-wow-bing-tip],#id_h [data-wow-bing-tip],[data-sbtip][data-wow-bing-tip],[data-sbtipx][data-wow-bing-tip],[data-tooltip][data-wow-bing-tip],[data-second-sbtipx][data-wow-bing-tip])::after,
+[data-wow-bing-page] #id_rh_w[data-wow-bing-tip] :is(#rh_rwm,.medallionTooltipTrigger)::before,
+[data-wow-bing-page] #id_rh_w[data-wow-bing-tip] :is(#rh_rwm,.medallionTooltipTrigger)::after {content:none!important;visibility:hidden!important}
+[data-wow-bing-page] [data-wow-bing-tip-mirror]{visibility:hidden!important;pointer-events:none!important}
+/* The source remains available to Bing; only Flyout draws the menu. */
+[data-wow-bing-account-static] {position:relative!important}
+[data-wow-bing-account-flyout-source]{opacity:0!important;pointer-events:none!important}

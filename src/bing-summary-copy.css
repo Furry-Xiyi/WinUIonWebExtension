@@ -1,0 +1,35 @@
+
+/* Bing allocates a 20px float to its bare copy image. WinUI has a real
+   presenter with a stroke and focus ring, so reserve the whole button. */
+[data-wow-bing-page=results] :is(.devmag_cd_cpy,.devmag_cpy_d,.infobubble_item):has([data-wow-summary-copy]) {
+  --wow-summary-copy-size: 26px;
+  min-inline-size:var(--wow-summary-copy-size);
+  min-block-size:var(--wow-summary-copy-size);
+}
+/* The host site may place this float after the code lines, so expanding the
+   control in normal flow can strand it below the block. Anchor it to the
+   matching code surface without moving its native action or tooltip. */
+[data-wow-bing-page=results] .devmag_code:has(>.devmag_cd_cpy [data-wow-summary-copy]) {
+  position:relative!important;
+  padding-inline-end:38px!important;
+}
+[data-wow-bing-page=results] .devmag_code > .devmag_cd_cpy:has([data-wow-summary-copy]) {
+  position:absolute!important;
+  inset:auto!important;
+  inset-block-start:6px!important;
+  inset-inline-end:6px!important;
+  float:none!important;
+  inline-size:var(--wow-summary-copy-size)!important;
+  margin:0!important;
+  z-index:1;
+}
+[data-wow-bing-page=results] [data-wow-summary-copy] {
+  inline-size:26px!important;
+  block-size:26px!important;
+  min-inline-size:26px!important;
+  min-block-size:26px!important;
+  max-inline-size:none!important;
+  box-sizing:border-box;
+  display:inline-block!important;
+  vertical-align:top!important;
+}

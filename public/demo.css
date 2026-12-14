@@ -1,0 +1,64 @@
+body {
+  margin: clamp(12px, 3vw, 24px);
+  font: 15px/1.5 system-ui, sans-serif;
+  color-scheme: light dark;
+  background: Canvas;
+  color: CanvasText;
+}
+
+#demo-content,
+#sample,
+#search-sizing {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+#demo-content { margin-block: 20px; }
+#demo-content > :is(h1, h2, pre) { margin: 0; }
+#demo-content > button { justify-self: start; }
+
+#sample label:not(.demo-field),
+.demo-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.demo-actions { flex-wrap: wrap; }
+.demo-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+.demo-field > :is(input, textarea, select, progress, meter) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+}
+.demo-field > :is(input, select) { min-height: 32px; }
+
+pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+#scroll-sample { height: 84px; overflow: auto; }
+#scroll-sample > div { height: 520px; }
+
+#search-sizing {
+  container-type: inline-size;
+  width: 100%;
+  max-width: 100%;
+}
+#stretch-search, #textarea-search {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  height: clamp(44px, 12cqw, 72px);
+  min-width: 0;
+  margin: 0;
+}
+#hero-query, #hero-textarea {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 6px 10px;
+  margin: 0;
+  box-sizing: border-box;
+}
+#hero-go, #hero-mic { flex: 0 0 38px; }

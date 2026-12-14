@@ -1,0 +1,1783 @@
+import { createSiteTextScale, supportsSiteTextScale } from './site-text-scale.js'
+import {
+  Teleport, createApp, createRenderer, h, nextTick, nodeOps, patchProp,
+  onMounted, ref, shallowRef,
+} from 'vue'
+import {
+  Button, CalendarDatePicker, CheckBox, ComboBox, FontIcon, HyperlinkButton, NumberBox,
+  ProgressBar, RadioButton, ScrollBar, Slider, StackPanel, TextBlock, TextBox, ToggleButton, ToggleSwitch, ToolTip,
+  createI18n, i18nKey, registerWinUIComponents,
+} from 'winuionweb'
+import { xamlThemeKey } from 'winuionweb/runtime'
+import { bingSearchActionSelector, bingSearchAction, bingMediaFilter, renderBingSearchAction, bingSearchActionShadowCss } from './bing-search-actions.js'
+import { createBingSurfaces, bingSurfaceCss, bingSurfaceShadowCss } from './bing-surfaces.js'
+import { bingButtonStyle } from './bing-button-style.js'
+import { createBingSuggestions, bingSuggestionsCss } from './bing-suggestions.js'
+import summaryCopyCss from './bing-summary-copy.css?inline'
+import summaryCopyShadowCss from './bing-summary-copy-shadow.css?inline'
+import { createBingQuery } from './bing-query.js'
+import { summaryControlSelector, bingSummaryKind, renderBingSummary, bingSummaryShadowCss } from './bing-summary.js'
+import { overviewRoot, overviewSelector, overviewInfoSelector, overviewShowAllSelector, bingOverviewKind, renderBingOverview, submitOverviewField, overviewComposerParts, createBingOverviewDecorations, bingOverviewShadowCss, bingOverviewCss } from './bing-overview.js'
+import bingPortraitCss from './bing-portrait.css?inline'
+import { bingFooterCss, bingFooterShadowCss } from './bing-footer.js'
+import { createTextContextMenu } from './text-context-menu.js'
+import { createPageMenu } from './context-menu.js'
+import { readMoreSelector, isBingReadMore, placeBingReadMore, renderBingReadMore, readMoreCss, readMoreShadowCss } from './bing-readmore.js'
+import { createBingInlineNews, isInlineNewsSource, inlineNewsCss, inlineNewsShadowCss } from './bing-inline-news.js'
+import { createGithubCookieDialog, githubCookieDialogCss, githubCookieDialogShadowCss, isGithubCookieDialogSource } from './github-cookie-dialog.js'
+import { createGithubFooter, githubFooterCss, githubFooterShadowCss, isGithubFooterSource } from './github-footer.js'
+import { createGithubLoading, githubLoadingCss } from './github-loading.js'
+import { createGithubGlobal, createGithubMobile, isGithubMobileSource, githubGlobalCss, githubGlobalShadowCss } from './github-global.js'
+import { createGithubAvatar, githubAvatarCss, githubAvatarShadowCss } from './github-avatar.js'
+import { createGithubType } from './github-type.js'
+import { createGithubQuery, isGithubQuerySource, githubQueryCss, githubQueryShadowCss } from './github-query.js'
+import { createGithubLanguages, isGithubLanguageSource, githubLanguagesCss, githubLanguagesShadowCss } from './github-languages.js'
+import { createGithubInfo, githubInfoCss, githubInfoShadowCss } from './github-info.js'
+import { createGithubSearch, githubSearchCss, githubSearchShadowCss } from './github-search.js'
+import { createSiteHeader, isSiteHeaderSource, siteHeaderCss, siteHeaderShadowCss } from './site-header.js'
+import { createLearnMenu, learnMenuCss } from './learn-menu.js'
+import { createLearn, learnCss, learnShadowCss } from './ms-learn.js'
+import { createGithubToolbar, isGithubToolbarSource, githubToolbarCss, githubToolbarShadowCss } from './github-toolbar.js'
+import { createGithubFiles, isGithubFileSource, githubFileCss, githubFileShadowCss } from './github-files.js'
+import { createGithubTree, isGithubTreeSource, githubTreeCss, githubTreeShadowCss } from './github-tree.js'
+import { createGithubRail, githubRailCss, githubRailShadowCss, githubActivityGraphicCss } from './github-rail.js'
+import { createDashboardTitle, dashboardTitleCss, dashboardTitleShadowCss } from './github-dashboard-title.js'
+import { createDashboardSplit, dashboardSplitCss, dashboardSplitShadowCss, isDashboardSplitSource } from './github-dashboard-split.js'
+import { createDashboardMenu, dashboardMenuCss, dashboardMenuShadowCss } from './github-dashboard-menu.js'
+import { createGithubNav, isGitHubNavSource, githubNavCss, githubNavShadowCss } from './github-nav.js'
+import { createBingPaa, isBingPaaSource, bingPaaCss, bingPaaShadowCss } from './bing-paa.js'
+import { createBingRelated, isBingRelatedSource, bingRelatedCss, bingRelatedShadowCss } from './bing-related.js'
+import { isNewsHeadline, newsIcon, newsScope, newsControlSelector, newsMetaSelector, isNewsMeta, newsCss, newsShadowCss } from './bing-news.js'
+import { connectSystemAccentColorHost, createBrowserSystemAccentColorHostAdapter } from 'winuionweb/system-accent-color'
+import { extraSiteControls, semanticControl, keepSiteWidget, siteFits, siteTheme, submitByEnter, siteShadowCss, measureSiteCaption, prepareSiteCaption, siteCaptionOffset } from './site-controls.js'
+import packageCss from 'winuionweb/style.css?inline'
+import { createBingPager, bingPagerCss } from './bing-pager.js'
+import { createBingSelector, isBingScopeSource, bingScopeCss, bingScopeShadowCss } from './bing-selector.js'
+
+const KEY = '__wowNativeControlReplacer_01'
+const MARK = 'data-wow-bridge-native'
+const MEASURE = 'data-wow-bridge-measure'
+const SHELL = 'data-wow-bridge-shell'
+const supportedSelector = 'button,input,textarea,select,progress,meter,a[href],#sw_clx[role=button],.rd_card_sm > a.rd_card_sm_exp,'+newsControlSelector+','+newsMetaSelector+','+readMoreSelector+','+summaryControlSelector+','+bingSearchActionSelector+','+overviewSelector
+const mappings = [
+  ['button / input submit, reset', 'Button'],
+  ['a[href] (文字链接 / text links)', 'HyperlinkButton'],
+  ['input text, search, tel, url / textarea', 'TextBox'],
+  ['input checkbox / role=switch', 'CheckBox / ToggleSwitch'],
+  ['input radio', 'RadioButton'],
+  ['input number / range', 'NumberBox / Slider'],
+  ['select (单选 / single)', 'ComboBox'],
+  ['input date', 'CalendarDatePicker'],
+  ['progress / meter', 'ProgressBar'],
+  ['role=button / switch / progressbar', 'Button / ToggleSwitch / ProgressBar'],
+  ['aria-pressed', 'ToggleButton'],
+  ['页面和可滚动容器 / scrolling areas', 'ScrollBar'],
+]
+const zh = (navigator.languages?.[0] || navigator.language || 'en').toLowerCase().startsWith('zh')
+const themePreference = matchMedia('(prefers-color-scheme: dark)')
+const theme = ref(themePreference.matches ? 'dark' : 'light')
+const requested = () => theme.value === 'dark' ? 'Dark' : 'Light'
+const className = () => 'win-theme-scope theme-' + theme.value
+const agentsStyles = new CSSStyleSheet()
+// The extension has no OS accent host. Ask the package for its own fallback
+// and derive all brushes once, without installing a page-level host or timer.
+function fallbackTheme() {
+  const adapter = createBrowserSystemAccentColorHostAdapter(window)
+  const palette=adapter.Read()
+  const probe = document.createElement('div')
+  const disconnect = connectSystemAccentColorHost({Read:()=>palette,Subscribe:()=>()=>{}},probe)
+  const declarations = probe.style.cssText
+  disconnect()
+  return declarations
+}
+agentsStyles.replaceSync(packageCss)
+// Package :root rules cannot match inside a shadow tree. Adopt the package's
+// motion tokens without replacing component transitions or theming the host page.
+const motionProperties=['--faster-duration','--fast-duration','--normal-duration','--fast-out-slow-in']
+const packageRootTokens=names=>names.map(name=>{
+  const value=[...agentsStyles.cssRules].find(rule=>rule.selectorText===':root' && rule.style?.getPropertyValue(name))?.style.getPropertyValue(name)
+  return value ? name+':'+value+';' : ''
+}).join('')
+const motionTokens=packageRootTokens(motionProperties)
+// ContentDialog's geometry lives on :root in the npm stylesheet. Copy
+// only those metrics into the two GitHub dialogs, leaving colors and the
+// command grid to the package.
+const dialogTokens=packageRootTokens(['--ContentDialogBorderWidth','--OverlayCornerRadius','--ContentDialogPadding','--ContentDialogSeparatorThickness'])
+const shellStyles = new CSSStyleSheet()
+shellStyles.replaceSync('.wow-bridge-scope{--winui-font-Caption-size:calc(12px * var(--wow-preferred-text-scale,1));--winui-font-Caption-line:calc(16px * var(--wow-preferred-text-scale,1));--winui-font-Body-size:calc(14px * var(--wow-preferred-text-scale,1));--winui-font-Body-line:calc(20px * var(--wow-preferred-text-scale,1));--winui-font-BodyStrong-size:var(--winui-font-Body-size);--winui-font-BodyStrong-line:var(--winui-font-Body-line)}' +
+  ':host{font-family:"Segoe UI",system-ui,sans-serif;box-sizing:border-box}' +
+  '.wow-bridge-scope{display:block;box-sizing:border-box;'+fallbackTheme()+motionTokens+'}' +
+  '@media(prefers-reduced-motion:reduce){.wow-bridge-scope{--faster-duration:0s;--fast-duration:0s;--normal-duration:0s}}' +
+  '.wow-bridge-scope>:is(.win-textbox,.win-combo-box,.win-number-box,.win-slider-root,.win-calendar-date-picker,.win-progress-bar){width:100%;min-width:0;max-width:100%}' +
+  '.wow-action-panel{padding:16px;box-sizing:border-box;background:var(--SolidBackgroundFillColorBaseBrush,Canvas);color:var(--TextFillColorPrimaryBrush,CanvasText)}' +
+  '.wow-action-panel .mapping-row{font-size:12px}' +
+  ':host([data-wow-bing-link=result]) .win-hyperlink-content-presenter{padding:0!important;min-height:0!important;justify-content:start}' +
+  ':host([data-wow-bing-link=result]) .win-button-default-text{line-height:var(--wow-native-line-height)!important;white-space:normal;overflow-wrap:anywhere;text-align:left}' +
+  ':host([data-wow-bing-link=result][data-wow-bridge-sized]) .wow-bridge-scope>.win-hyperlink-button{width:auto!important;height:auto!important;font-size:var(--wow-native-font-size)!important;vertical-align:top}' +
+  ':host([data-wow-github-search-dialog=search]) .content-dialog,.content-dialog:has(.wow-github-cookie-body){'+dialogTokens+'}' +
+  siteShadowCss + dashboardMenuShadowCss + dashboardTitleShadowCss + dashboardSplitShadowCss + githubRailShadowCss + githubFooterShadowCss + githubCookieDialogShadowCss + githubNavShadowCss + githubTreeShadowCss + githubFileShadowCss + githubToolbarShadowCss + learnShadowCss + siteHeaderShadowCss + githubSearchShadowCss + githubInfoShadowCss + githubLanguagesShadowCss + githubQueryShadowCss + githubAvatarShadowCss + githubGlobalShadowCss + bingSearchActionShadowCss + bingScopeShadowCss + bingSurfaceShadowCss + newsShadowCss + bingRelatedShadowCss + bingPaaShadowCss + inlineNewsShadowCss + readMoreShadowCss + bingFooterShadowCss + bingSummaryShadowCss + summaryCopyShadowCss + bingOverviewShadowCss +
+  ':host([data-wow-bridge-sized]) .wow-bridge-scope{width:100%;height:100%;min-width:0;min-height:0}' +
+  ':host([data-wow-bridge-sized]) .wow-bridge-scope>:is(.win-textbox,.win-btn,.win-hyperlink-button,.win-combo-box,.win-number-box,.win-calendar-date-picker,.win-slider-root,.win-progress-bar){width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:100%;box-sizing:border-box}' +
+  ':host([data-wow-bridge-sized]) .wow-bridge-scope>:is(.win-checkbox,.win-radio-button,.win-switch-root){min-width:0;min-height:0;max-width:100%;max-height:100%;align-items:center}' +
+  ':host([data-wow-bridge-sized]) .wow-bridge-scope>:is(.win-checkbox,.win-radio-button,.win-switch-root) :is(.win-checkbox-check,.win-radio-mark){max-height:100%}' +
+  ':host([data-wow-github-sidebar-token]) .win-hyperlink-button{background:var(--wow-sidebar-token-fill)!important;color:var(--wow-sidebar-token-text)!important;border:1px solid var(--wow-sidebar-token-border)!important;border-radius:5px!important;text-decoration:none!important}'+
+  ':host([data-wow-github-sidebar-token]) .win-hyperlink-button:hover{filter:brightness(1.12)}'+
+  ':host([data-wow-bridge-sized]) .wow-bridge-scope>.win-textbox{--TextControlThemeMinHeight:var(--wow-native-height);--TextControlThemePadding:var(--wow-native-text-padding)}' +
+  // The package paints the presenter up to the stroke. Native padding
+  // belongs inside this surface, not between the surface and the stroke.
+  ':host([data-wow-bridge-sized]) .wow-bridge-scope>.win-btn{padding:0!important}' +
+  ':host([data-wow-bridge-sized]:not([data-wow-bing-control])) .wow-bridge-scope>.win-btn>.win-button-content-presenter{padding:0 var(--wow-native-pad-right) 0 var(--wow-native-pad-left)!important;min-width:0;box-sizing:border-box}' +
+  ':host([data-wow-bridge-sized]) .wow-bridge-scope>.win-hyperlink-button{padding:0!important;font-size:var(--wow-native-font-size)!important;line-height:normal}' +
+  '.wow-bing-control-content{display:flex;align-items:center;position:relative;width:100%;height:100%;box-sizing:border-box;min-width:0}' +
+  '.wow-bing-control-text{position:absolute;left:var(--wow-bing-text-left);top:var(--wow-bing-text-top);display:flex!important;align-items:center;white-space:nowrap;font-size:var(--wow-native-font-size)!important;line-height:var(--wow-bing-text-height)!important;max-width:calc(100% - var(--wow-bing-text-left) - 4px);overflow:hidden;text-overflow:ellipsis}' +
+  '.wow-bing-control-glyph{position:absolute;left:var(--wow-bing-icon-left);top:50%;transform:translateY(-50%)}' +
+  '.wow-bing-control-tail{position:absolute;right:var(--wow-native-pad-right);top:50%;transform:translateY(-50%)}' +
+  ':host([data-wow-bing-control]) .win-hyperlink-content-presenter,:host([data-wow-bing-control]) .win-btn .win-button-content-presenter{width:100%;height:100%;min-height:0;padding:0!important}' +
+  ':host([data-wow-bing-control][data-wow-bridge-sized]) .wow-bridge-scope>.win-btn{padding:0!important;min-width:0!important}' +
+  ':host([data-wow-bing-control=related]) .win-button-content-presenter{align-items:center!important}' +
+  ':host([data-wow-bing-control=summary-action]) .win-button-content-presenter{align-items:center!important;justify-content:center!important}',
+
+)
+
+const formControl = el => el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement ||
+  el instanceof HTMLButtonElement || el instanceof HTMLSelectElement
+const nativeValue = {
+  input: Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set,
+  textarea: Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')?.set,
+  select: Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'selectedIndex')?.set,
+}
+const sizeNumber = (value, fallback) => String(value).trim() && Number.isFinite(Number(value)) ? Number(value) : fallback
+const trimText = text => String(text || '').trim().replace(/\s+/g, ' ')
+const localDate = date => {
+  if (!(date instanceof Date) || !Number.isFinite(date.getTime())) return ''
+  const pad = n => String(n).padStart(2, '0')
+  return date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate())
+}
+function readDate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return undefined
+  const [y, m, d] = value.split('-').map(Number)
+  const date = new Date(0)
+  date.setHours(12, 0, 0, 0)
+  date.setFullYear(y, m - 1, d)
+  return date
+}
+
+function hasInk(el) {
+  const css = getComputedStyle(el)
+  return css.display !== 'none' && css.visibility === 'visible' && (el.hasAttribute(MEASURE) || Number(css.opacity) !== 0) &&
+    parseFloat(css.fontSize) > 0 && !/^(transparent|rgba\([^)]*,\s*0(?:\.0+)?\))$/.test(css.color) &&
+    !['transparent','rgba(0, 0, 0, 0)'].includes(css.webkitTextFillColor)
+}
+function visibleCaption(el) {
+  if (!hasInk(el)) return ''
+  const bounds = el.getBoundingClientRect()
+  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
+  const range = document.createRange()
+  const pieces = []
+  for (let node = walker.nextNode(); node && pieces.length < 32; node = walker.nextNode()) {
+    if (!trimText(node.nodeValue)) continue
+    let parent = node.parentElement, hidden = false
+    while (parent && parent !== el) {
+      const css = getComputedStyle(parent)
+      const box = parent.getBoundingClientRect()
+      if (!hasInk(parent) || css.clipPath !== 'none' || css.clip !== 'auto' ||
+          ((box.width <= 2 || box.height <= 2) && css.overflow !== 'visible') || parent.closest('svg,script,style')) {
+        hidden = true; break
+      }
+      parent = parent.parentElement
+    }
+    if (hidden) continue
+    range.selectNodeContents(node)
+    if ([...range.getClientRects()].some(r => Math.min(r.right,bounds.right) - Math.max(r.left,bounds.left) > 2 &&
+        Math.min(r.bottom,bounds.bottom) - Math.max(r.top,bounds.top) > 2)) pieces.push(node.nodeValue)
+  }
+  return trimText(pieces.join(!bingPageKind() || el.matches('.b_algo h2 > a') ? '' : ' '))
+}
+const bingSpecialSelector = '#b_header #sb_go_par input#sb_form_go,.richrsrailsuggestion > a[href],button.acf-accordion-item__hdr,#sw_clx[role=button],.rd_card_sm > a.rd_card_sm_exp'
+function bingSpecial(el) {
+  if (!bingPageKind() || !el.matches(bingSpecialSelector)) return ''
+  if (el.matches('.richrsrailsuggestion > a[href]')) return 'related'
+  if (el.id==='sb_form_go') return 'search-go'
+  if (el.id==='sw_clx') return 'search-clear'
+  if (el.matches('.rd_card_sm > a.rd_card_sm_exp')) return 'summary-action'
+  if (el.matches('button.acf-accordion-item__hdr')) return 'accordion'
+  return ''
+}
+function identify(el) {
+  const page=bingPageKind()
+  const overviewKind=bingOverviewKind(el,page)
+  if (overviewKind) return overviewKind
+  if (isBingReadMore(el,page)) return 'read-more'
+  if (bingSearchAction(el,page)) return 'search-action'
+  const summaryKind=bingSummaryKind(el,page)
+  if(summaryKind)return summaryKind
+  if (page && isNewsHeadline(el,page)) return 'news-headline'
+  if (page && newsIcon(el,page)) return 'news-icon'
+  if (page && isNewsMeta(el,page)) return 'news-text'
+  const special = bingSpecial(el)
+  if (special) return special
+  if (!page) {
+    const role = semanticControl(el)
+    if (role && (role !== 'button' || trimText(el.textContent))) return role
+  }
+  if (el instanceof HTMLAnchorElement) {
+    if (!/^https?:$/.test(el.protocol) || el.hasAttribute('download') ||
+        (el.getAttribute('role') && el.getAttribute('role') !== 'link')) return null
+    const caption = el.hasAttribute(MARK) ? trimText(el.textContent) : visibleCaption(el)
+    if (!caption || caption.length > 160 ||
+        el.querySelector('button,input,select,textarea,img,picture,video,canvas,article,section,form') ||
+        isInlineProse(el)) return null
+    if(location.hostname==='github.com' && el.origin===location.origin && el.classList.contains('btn') &&
+       el.closest('.Layout-sidebar .h-card') && el.pathname==='/login' &&
+       new URL(el.href).searchParams.has('return_to'))return 'button'
+    return 'link'
+  }
+  if (el instanceof HTMLButtonElement) {
+    if (el.querySelector('img,svg,picture,canvas') || !(el.hasAttribute(MARK) ? trimText(el.textContent) : visibleCaption(el))) return null
+    return 'button'
+  }
+  if (el instanceof HTMLTextAreaElement) return 'textarea'
+  if (el instanceof HTMLSelectElement) return !el.multiple && el.size <= 1 ? 'select' : null
+  if (el instanceof HTMLProgressElement || el instanceof HTMLMeterElement) return 'progress'
+  if (!(el instanceof HTMLInputElement)) return null
+  if (['button', 'submit', 'reset'].includes(el.type)) {
+    if (!el.hasAttribute(MARK) && (!hasInk(el) || Math.abs(parseFloat(getComputedStyle(el).textIndent) || 0) >= el.offsetWidth ||
+      (el.hasAttribute('value') && !trimText(el.value)))) return null
+    return 'button'
+  }
+  if (['text', 'search', 'tel', 'url', 'email'].includes(el.type)) return el.hasAttribute('list') ? null : 'text'
+  if (el.type === 'checkbox') return el.getAttribute('role') === 'switch' ? 'switch' : 'checkbox'
+  if (['radio', 'number', 'range', 'date'].includes(el.type)) return el.type
+  return null
+}
+
+function isInlineProse(anchor) {
+  const parent = anchor.parentElement
+  if (!parent) return false
+  if (anchor.closest('p,dd,dt,blockquote,.b_definition,#b_dictionary')) return true
+  return getComputedStyle(anchor).display === 'inline' && [...parent.childNodes].some(node => node !== anchor &&
+    node.nodeType === Node.TEXT_NODE && trimText(node.nodeValue).length > 0)
+}
+function isDashboardFeedbackControl(el){
+  return location.hostname==='github.com' && document.body.classList.contains('logged-in')
+    && !!el.closest('dialog#dashboard-preview-feedback-dialog[data-wow-github-original-dialog]')
+    && el.matches('input[type=radio][id^=rating_],textarea#dashboard-feedback-content,button[data-close-dialog-id=dashboard-preview-feedback-dialog],button[type=submit].Button--primary')
+}
+function eligible(el) {
+  if (!(el instanceof HTMLElement) || !el.isConnected || el.hasAttribute(MARK) || (!isDashboardFeedbackControl(el)&&el.closest('[hidden],[inert],[contenteditable="true"],[' + SHELL + '],dialog,[data-xaml-root],.win-theme-scope'))) return false
+  if (formControl(el) && (el.form?.querySelector('input[type="password"], input[autocomplete^="cc-"], input[autocomplete="one-time-code"]') ||
+      el.matches('input[autocomplete*="password"],input[autocomplete="one-time-code"],input[autocomplete^="cc-"]'))) return false
+  const { width, height } = el.getBoundingClientRect()
+  const css = getComputedStyle(el)
+  return width > 0 && height > 0 && css.display !== 'none' && css.visibility === 'visible'
+}
+
+function isSearchField(el) {
+  if (el.matches('input[type="search"],[role="searchbox"],[enterkeyhint="search"],[inputmode="search"]')) return true
+  if (el.closest('search,[role="search"]')) return true
+  const form = el.form
+  const hint = el.name?.toLowerCase()
+  if (!form || !['q','query','search','keyword'].includes(hint)) return false
+  try { return /(?:^|\/)search\/?$/i.test(new URL(form.action).pathname) } catch { return false }
+}
+
+function fieldLabel(el) {
+  const fromId = (el.getAttribute('aria-labelledby') || '').split(/\s+/).filter(Boolean)
+    .map(id => trimText(document.getElementById(id)?.textContent)).filter(Boolean).join(' ')
+  return el.getAttribute('aria-label') || fromId ||
+    (el.labels ? [...el.labels].map(label => trimText(label.textContent)).filter(Boolean).join(' ') : '') ||
+    el.getAttribute('placeholder') || el.getAttribute('title') || el.getAttribute('name') || ''
+}
+
+function valueEvent(el, type) {
+  const Ctor = type === 'input' && typeof InputEvent === 'function' ? InputEvent : Event
+  el.dispatchEvent(new Ctor(type, { bubbles: true, composed: type === 'input' }))
+}
+
+function makeScope(tag = 'span') {
+  const host = document.createElement(tag)
+  host.setAttribute(SHELL, '')
+  const shadow = host.attachShadow({ mode: 'open' })
+  shadow.adoptedStyleSheets = [agentsStyles, shellStyles]
+  const mount = document.createElement('div')
+  mount.className = 'wow-bridge-scope ' + className()
+  shadow.append(mount)
+  return { host, shadow, mount }
+}
+
+const fontFaces = new Set()
+function installFonts() {
+  if (fontFaces.size) return
+  for (const rule of agentsStyles.cssRules) {
+    if (rule.type !== CSSRule.FONT_FACE_RULE) continue
+    const source = rule.style.getPropertyValue('src').match(/url\(["']?data:[^,]+;base64,([A-Za-z0-9+/=]+)/)
+    const family = rule.style.getPropertyValue('font-family').trim().replace(/^["']|["']$/g, '')
+    if (!source || !family) continue
+    try {
+      const font = new FontFace(family, Uint8Array.from(atob(source[1]), char => char.charCodeAt(0)))
+      document.fonts.add(font)
+      fontFaces.add(font)
+      void font.load().catch(() => {})
+    } catch {}
+  }
+}
+function removeFonts() {
+  for (const font of fontFaces) document.fonts.delete(font)
+  fontFaces.clear()
+}
+
+const scrollRecords = new Map()
+const scrollViews = shallowRef([])
+const SCROLL_MARK = 'data-wow-bridge-scroll'
+let scrollFrame = 0
+let scrollId = 0
+function scrollSignal() {
+  if (!enabled || scrollFrame) return
+  scrollFrame = requestAnimationFrame(() => {
+    scrollFrame = 0
+    updateScrollBars()
+  })
+}
+function scanScrollAreas() {
+  const scrolling = document.scrollingElement
+  const next = new Set()
+  if (scrolling) next.add(scrolling)
+  const nodes = document.querySelectorAll('main,section,article,aside,nav,div,ul,ol,pre')
+  for (let i = 0; i < nodes.length && i < 2200 && next.size < 15; i++) {
+    const el = nodes[i]
+    if (el === scrolling || el.closest('[' + SHELL + '],dialog,[hidden],[inert]')) continue
+    if (el.clientWidth < 64 || el.clientHeight < 64) continue
+    if (el.scrollWidth <= el.clientWidth + 3 && el.scrollHeight <= el.clientHeight + 3) continue
+    const css = getComputedStyle(el)
+    if (css.direction === 'rtl' || !el.checkVisibility({checkOpacity:true,checkVisibilityCSS:true}) ||
+        css.scrollbarWidth === 'none' || css.clipPath!=='none' || css.transform!=='none') continue
+    if ((/(auto|scroll)/.test(css.overflowY) && el.scrollHeight > el.clientHeight + 3) ||
+        (/(auto|scroll)/.test(css.overflowX) && el.scrollWidth > el.clientWidth + 3)) next.add(el)
+  }
+  for (const el of scrollRecords.keys()) if (!next.has(el)) {
+    el.removeAttribute(SCROLL_MARK)
+    scrollRecords.delete(el)
+  }
+  for (const el of next) if (!scrollRecords.has(el)) {
+    scrollRecords.set(el, { id: ++scrollId, el, page: el === scrolling })
+  }
+  updateScrollBars()
+}
+function scrollClip(el) {
+  const clip = { left: 0, top: 0, right: document.documentElement.clientWidth, bottom: document.documentElement.clientHeight }
+  for (let p = el.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
+    const css = getComputedStyle(p)
+    if (css.overflowX === 'visible' && css.overflowY === 'visible') continue
+    const rect = p.getBoundingClientRect()
+    const sx = p.offsetWidth ? rect.width / p.offsetWidth : 1
+    const sy = p.offsetHeight ? rect.height / p.offsetHeight : 1
+    const left = rect.left + p.clientLeft * sx, top = rect.top + p.clientTop * sy
+    if (css.overflowX !== 'visible') { clip.left = Math.max(clip.left, left); clip.right = Math.min(clip.right, left + p.clientWidth * sx) }
+    if (css.overflowY !== 'visible') { clip.top = Math.max(clip.top, top); clip.bottom = Math.min(clip.bottom, top + p.clientHeight * sy) }
+  }
+  return clip
+}
+function updateScrollBars() {
+  const views = []
+  const root = document.documentElement
+  const distanceToEnd=Math.max(0,root.scrollHeight-root.clientHeight-window.scrollY)
+  const nearEnd=root.hasAttribute('data-wow-bing-near-end')
+  root.toggleAttribute('data-wow-bing-near-end',bingPageKind()==='results' && distanceToEnd<(nearEnd?260:120))
+  for (const record of scrollRecords.values()) {
+    const { el, page } = record
+    if (!el.isConnected) continue
+    if (!page && !el.checkVisibility({checkOpacity:true,checkVisibilityCSS:true})) {
+      el.removeAttribute(SCROLL_MARK)
+      continue
+    }
+    const css = getComputedStyle(el)
+    const box = el.getBoundingClientRect()
+    const sx = page || !el.offsetWidth ? 1 : box.width / el.offsetWidth
+    const sy = page || !el.offsetHeight ? 1 : box.height / el.offsetHeight
+    const top = page ? 0 : box.top + el.clientTop * sy
+    const left = page ? 0 : box.left + el.clientLeft * sx
+    const vw = page ? root.clientWidth : el.clientWidth
+    const vh = page ? root.clientHeight : el.clientHeight
+    const maxY = Math.max(0, el.scrollHeight - vh), maxX = Math.max(0, el.scrollWidth - vw)
+    const gutterY = page ? innerWidth - vw : Math.max(0, el.offsetWidth - vw - parseFloat(css.borderLeftWidth) - parseFloat(css.borderRightWidth))
+    const gutterX = page ? innerHeight - vh : Math.max(0, el.offsetHeight - vh - parseFloat(css.borderTopWidth) - parseFloat(css.borderBottomWidth))
+    const clip = page ? { left: 0, top: 0, right: innerWidth, bottom: innerHeight } : scrollClip(el)
+    const y = maxY > 3 && (page ? !['hidden','clip'].includes(css.overflowY) : /auto|scroll/.test(css.overflowY))
+    const x = maxX > 3 && css.direction !== 'rtl' && (page ? !['hidden','clip'].includes(css.overflowX) : /auto|scroll/.test(css.overflowX))
+    const width = Math.max(12, gutterY * sx), height = Math.max(12, gutterX * sy)
+    el.toggleAttribute(SCROLL_MARK, !!(x || y))
+    function add(vertical, bx, by, w, h) {
+      if (w < 1 || h < 1 || bx >= clip.right || by >= clip.bottom || bx + w <= clip.left || by + h <= clip.top) return
+      // Clip the painted bar, not its track geometry, when an ancestor scrolls it out of view.
+      const insets = [clip.top - by, bx + w - clip.right, by + h - clip.bottom, clip.left - bx]
+      const clipPath = insets.some(n => n > 0) ? 'inset(' + insets.map(n => Math.max(0, n) + 'px').join(' ') + ')' : undefined
+      views.push({ key: record.id + (vertical ? ':y' : ':x'), el, vertical,
+        maximum: vertical ? maxY : maxX, value: vertical ? el.scrollTop : el.scrollLeft,
+        viewport: vertical ? vh : vw, top: by, left: bx, width: w, height: h, clipPath })
+    }
+    const right = left + (vw + gutterY) * sx, bottom = top + (vh + gutterX) * sy
+    if (y) add(true, right - width, top, width, bottom - top - (x ? height : 0))
+    if (x) add(false, left, bottom - height, right - left - (y ? width : 0), height)
+  }
+  scrollViews.value = views
+}
+function renderScrollBar(view) {
+  return h('div', { key: view.key, style: {
+    position: 'fixed', zIndex: 2147480000, top: view.top + 'px', left: view.left + 'px',
+    width: view.width + 'px', height: view.height + 'px', clipPath: view.clipPath,
+  } }, [h(ScrollBar, {
+    Orientation: view.vertical ? 'Vertical' : 'Horizontal',
+    IndicatorMode: 'MouseIndicator', Width: view.width, Height: view.height,
+    Value: view.value, Maximum: view.maximum, ViewportSize: view.viewport,
+    SmallChange: 40, LargeChange: Math.max(40, view.viewport - 40),
+    'aria-label': zh ? '网页滚动条' : 'Page scrollbar',
+    onValueChanged: (_sender, args) => {
+      if (!Number.isFinite(args?.NewValue)) return
+      if (view.vertical) view.el.scrollTop = args.NewValue
+      else view.el.scrollLeft = args.NewValue
+      scrollSignal()
+    },
+  })])
+}
+
+const records = new Map()
+const visible = shallowRef([])
+let mountApp, anchor, overlay, observer, poll, scanTimer, hiddenSheet, enabled = false
+const tipText = ref('')
+const tipTarget = shallowRef(null)
+const tipOpen = ref(false)
+const attributeTips = new Map()
+const proxyOrigins = new WeakMap()
+const webTips=['data-tooltip','data-tip','data-tooltip-content','data-tippy-content','data-original-title','data-bs-title']
+const customTips = ['data-tooltip','data-tip','data-tooltip-content','data-tippy-content','data-original-title','data-bs-title','data-sbtip','data-sbtipx','data-second-sbtipx']
+const webTipSelector=webTips.map(name=>'['+name+']').join(',')
+const mirrorMarker='data-wow-tooltip-mirror'
+const pseudoMarker='data-wow-tooltip-pseudo'
+const bingHeaderTips = '.id_tooltip_container :is(.id_button,.tooltip,#rh_rwm,.medallionTooltipTrigger),#id_h :is(.id_button,.tooltip,.medallionTooltipTrigger)'
+const bingAttributeTips=customTips.map(name=>'['+name+']').join(',')
+const summaryContainer=':is(.developer_answercard_wrapper,.dev_ac_wrapper_RichDevAnchor_AC)'
+const summaryTipControls=summaryContainer+' :is(button[aria-label],a[aria-label],[role=button][aria-label],.infobubble_item[data-bubbleid])'+
+  ',.b_wpt_container:has(.developer_answercard_wrapper) .fdbk_thmb_root [aria-label],'+overviewRoot+
+  ' :is(.cht_codblk_copy,.fdbk_tu_container button,.fdbk_td_container button)[aria-label],'+overviewInfoSelector
+const visibleSummaryCopy=new WeakSet()
+let summaryCopyTarget
+function summaryInfobubble(el) {
+  if(!bingPageKind() || !el.closest(summaryContainer))return null
+  const source=el.closest('.infobubble_item[data-bubbleid]')
+  if(!source?.matches('.infobubble_tooltip,.rd_summary_info .infobubble_item'))return null
+  const bubble=document.getElementById(source.dataset.bubbleid)
+  const content=bubble?.querySelector('.infobubble_content')
+  // Bing also uses infobubbles for interactive citations and dialogs. Only mirror plain text.
+  if(!content || content.querySelector('a,button,input,select,textarea,[role=button],[tabindex]'))return null
+  return {bubble,content}
+}
+function summaryCopyFeedback(el) {
+  return bingPageKind() && el.matches(summaryContainer+' button[id^=devmag_cpy_]')
+    ? document.getElementById(el.id+'_ttip') : null
+}
+function syncSummaryCopyFeedback(el, feedback) {
+  if(!feedback || feedback.classList.contains('b_hide') || !feedback.getClientRects().length) {
+    visibleSummaryCopy.delete(el)
+    if(summaryCopyTarget===el){summaryCopyTarget=undefined;dismissTip()}
+    return
+  }
+  const message=trimText(feedback.querySelector('.devmag_cpy_txt')?.textContent)
+  if(!message || visibleSummaryCopy.has(el))return
+  visibleSummaryCopy.add(el)
+  dismissTip()
+  summaryCopyTarget=el
+  tipTarget.value=records.get(el)?.host ?? el
+  tipText.value=message
+  tipOpen.value=true
+}
+function ownedBingHint(el) {
+  if (!bingPageKind()) return false
+  return el.matches(bingHeaderTips+','+bingAttributeTips+','+summaryTipControls) || !!bingSearchForm(el)
+}
+function associatedToolTip(el) {
+  const ids=(el.getAttribute('aria-describedby')||'').trim().split(/\s+/).filter(Boolean)
+  return ids.map(id=>document.getElementById(id)).filter(node=>node?.matches(bingPageKind()?'[role=tooltip],.infobubble_tooltip':'[role=tooltip]') &&
+    !node.querySelector('a,button,input,select,textarea,[role=button],[tabindex]'))
+}
+let openedOverviewInfo
+function overviewTipGroup(el) {
+  if (!bingPageKind() || !el.matches(overviewInfoSelector)) return null
+  const group=document.getElementById(el.getAttribute('aria-controls'))
+  if (!group?.matches('.cht_tooltip,[role=tooltip]') || !el.closest('.cht_container')?.contains(group)) return null
+  return group
+}
+function overviewInfoInteraction(event) {
+  const target=event.target instanceof Element?event.target:null
+  if(event.type==='keydown' && !['Enter',' ','Escape'].includes(event.key))return
+  const trigger=event.key==='Escape'?null:target?.closest(overviewInfoSelector)
+  const next=trigger && overviewTipGroup(trigger)
+  if (!next && event.type==='click' && openedOverviewInfo?.contains(target)) return
+  openedOverviewInfo?.removeAttribute('data-wow-overview-info-open')
+  openedOverviewInfo=next || undefined
+  if(next){next.setAttribute('data-wow-overview-info-open','');dismissTip()}
+}
+let tipCandidate, tipTimer, tipX, tipY
+function pointerStillOver(target){
+  if(!target?.isConnected)return false
+  const root=target.getRootNode()
+  const hit=document.elementFromPoint(tipX,tipY)
+  if(root===document)return !!hit&&target.contains(hit)
+  return hit===root.host&&target.contains(root.elementFromPoint(tipX,tipY))
+}
+function updateTipPointer(event){
+  if(!tipCandidate)return
+  tipX=event.clientX
+  tipY=event.clientY
+  if(event.buttons||!event.composedPath().includes(tipCandidate))dismissTip()
+}
+function tipSpec(el) {
+  const names = [...new Set(ownedBingHint(el)?[...customTips,...webTips,'title']:[...webTips,'title'])]
+  const stored = attributeTips.get(el)
+  const attrs = Object.fromEntries(names.flatMap(name => {
+    const current = el.getAttribute(name)
+    if (current?.trim() && (name==='title' || !/^\s*</.test(current))) return [[name,current]]
+    return (name==='title' ? current==='' : current==null) && stored?.attrs[name] ? [[name,stored.attrs[name]]] : []
+  }))
+  const fallback = el.matches('#search_icon,.mic_cont,.mic_cont .b_icon,.sbi_b[aria-label]') && bingSearchForm(el) ? el.getAttribute('aria-label') : null
+  const summary=summaryInfobubble(el)
+  const overviewGroup=overviewTipGroup(el)
+  const overviewLinked=overviewGroup?.querySelector('a,button,input,select,textarea,[role=button]')
+  const overviewText=overviewLinked ? [...overviewGroup.childNodes]
+    .filter(node=>!node.matches?.('a,button,input,select,textarea,[role=button]') &&
+      !node.querySelector?.('a,button,input,select,textarea,[role=button]'))
+    .map(node=>node.textContent).join(' ').trim() : overviewGroup?.textContent
+  const feedback=summaryCopyFeedback(el)
+  const mirrors=[...new Set([...associatedToolTip(el),summary?.bubble,feedback,overviewLinked?null:overviewGroup].filter(Boolean))]
+  const headerLabel=bingPageKind() && el.matches(bingHeaderTips) ? el.getAttribute('aria-label') || el.closest(bingHeaderTips)?.getAttribute('aria-label') || el.closest('#id_rh_w,#id_rh')?.getAttribute('aria-label') : null
+  const summaryLabel=bingPageKind() && el.matches(summaryTipControls) ? el.getAttribute('aria-label') : null
+  const described=mirrors.find(t=>t!==summary?.bubble&&t!==feedback&&t.textContent.trim())?.textContent
+  return { attrs, mirrors, feedback, overviewGroup:overviewLinked?overviewGroup:null,
+    text: trimText(overviewText || (Object.values(attrs)[0] ?? summary?.content.textContent ?? described ?? summaryLabel ?? headerLabel ?? fallback)) }
+}
+function restoreTip(el, tip) {
+  const bingHint = el.hasAttribute('data-wow-bing-tip')
+  el.removeAttribute('data-wow-bing-tip')
+  el.removeAttribute(pseudoMarker)
+  visibleSummaryCopy.delete(el)
+  if(summaryCopyTarget===el){summaryCopyTarget=undefined;dismissTip()}
+  for(const mirror of tip.mirrors||[])mirror.removeAttribute(mirrorMarker)
+  tip.overviewGroup?.removeAttribute('data-wow-overview-info-linked')
+  for (const [name,value] of Object.entries(tip.attrs)) if (name==='title' ? el.getAttribute(name)==='' : !bingHint && !el.hasAttribute(name)) el.setAttribute(name,value)
+}
+function scanTips() {
+  if(tipCandidate&&!pointerStillOver(tipCandidate))dismissTip()
+  for (const [el,tip] of attributeTips) if (!el.isConnected) {
+    restoreTip(el,tip)
+    attributeTips.delete(el)
+  }
+  const bing=!!bingPageKind()
+  const targets=document.querySelectorAll('[title],[aria-describedby],'+webTipSelector+(bing?','+bingHeaderTips+','+bingAttributeTips+','+summaryTipControls+', form#sb_form :is(#search_icon,.mic_cont,.mic_cont .b_icon,.sbi_b)':''))
+  for (const el of targets) {
+    if (attributeTips.size >= 1500 && !attributeTips.has(el)) continue
+    if (!(el instanceof HTMLElement) || el.closest('[contenteditable],[inert],dialog,.win-theme-scope') || el.closest(sensitiveFields) ||
+        insideProtectedFormForTip(el)) continue
+    const tip = tipSpec(el)
+    if (!tip.text) {
+      el.removeAttribute('data-wow-bing-tip');el.removeAttribute(pseudoMarker)
+      for(const mirror of attributeTips.get(el)?.mirrors||[])mirror.removeAttribute(mirrorMarker)
+      attributeTips.delete(el);continue
+    }
+    if (ownedBingHint(el) || tip.mirrors.length) el.setAttribute('data-wow-bing-tip','')
+    const old=attributeTips.get(el)
+    for(const mirror of old?.mirrors||[])if(!tip.mirrors.includes(mirror))mirror.removeAttribute(mirrorMarker)
+    for(const mirror of tip.mirrors)mirror.setAttribute(mirrorMarker,'')
+    if(old?.overviewGroup!==tip.overviewGroup)old?.overviewGroup?.removeAttribute('data-wow-overview-info-linked')
+    if(tip.overviewGroup)tip.overviewGroup.setAttribute('data-wow-overview-info-linked','')
+    attributeTips.set(el,tip)
+    if(tip.feedback)syncSummaryCopyFeedback(el,tip.feedback)
+    for (const name of Object.keys(tip.attrs)) {
+      if (name==='title') { if(el.getAttribute(name)!=='')el.setAttribute(name,'') }
+    }
+  }
+}
+function suppressTooltipPaint(el,tip) {
+  if (!tip?.text || !el.matches(webTipSelector) || el.hasAttribute('data-wow-bing-tip')) return
+  // Keep decorative glyphs: only a pseudo-element whose text equals the hint
+  // or its small adjacent arrow belongs to the tooltip.
+  const styles=['before','after'].map(side=>{const css=getComputedStyle(el,'::'+side);return {side,css,text:css.content.replace(/^["']|["']$/g,'')}})
+  const match=styles.find(x=>trimText(x.text)===tip.text)
+  if(!match)return
+  const arrow=styles.find(x=>x!==match && x.css.content==='""' && ['absolute','fixed'].includes(x.css.position) &&
+    parseFloat(x.css.width)<=14 && parseFloat(x.css.height)<=14 && (x.css.transform!=='none' || parseFloat(x.css.borderTopWidth)>0 || parseFloat(x.css.borderBottomWidth)>0))
+  el.setAttribute(pseudoMarker,arrow?'both':match.side)
+}
+function insideProtectedFormForTip(el) { return !!el.closest('form')?.querySelector(sensitiveFields) }
+function dismissTip() {
+  summaryCopyTarget=undefined
+  clearTimeout(tipTimer)
+  tipCandidate = undefined
+  tipOpen.value = false
+}
+function queueTip(event) {
+  if (event.pointerType === 'touch' || event.buttons) return
+  for (const target of event.composedPath()) {
+    if (!(target instanceof HTMLElement)) continue
+    const original = proxyOrigins.get(target) ?? target
+    // Bing supplies some labels only after the first pointerover.
+    const lateHint = ownedBingHint(original) || original.matches(webTipSelector+' ,[aria-describedby]') || !!associatedToolTip(original).length
+    const spec = attributeTips.get(original) || (lateHint && !insideProtectedFormForTip(original) ? tipSpec(original) : null)
+    if (!spec) {
+      if (original.getAttribute('title') === '') break
+      continue
+    }
+    suppressTooltipPaint(original,spec)
+    if (tipCandidate === target || summaryCopyTarget===original) return
+    dismissTip()
+    tipCandidate = target
+    tipX=event.clientX
+    tipY=event.clientY
+    tipTimer = setTimeout(() => {
+      const infoGroup=overviewTipGroup(original)
+      if (tipCandidate!==target || !pointerStillOver(target) || !target.getClientRects().length ||
+          (infoGroup ? infoGroup===openedOverviewInfo : original.getAttribute('aria-expanded')==='true')) return
+      tipTarget.value = target
+      const text = lateHint ? tipSpec(original).text : spec.text
+      if (!text) return
+      suppressTooltipPaint(original,{text})
+      tipText.value = text
+      tipOpen.value = true
+    },550)
+    return
+  }
+  dismissTip()
+}
+function leaveTip(event) {
+  if (tipCandidate && event.relatedTarget instanceof Node && tipCandidate.contains(event.relatedTarget)) return
+  dismissTip()
+}
+function cancelTipOnEscape(event) { if (event.key === 'Escape') dismissTip() }
+const textMenu=createTextContextMenu()
+const protectInput = 'input,textarea,select,[contenteditable]:not([contenteditable="false"]),dialog,[inert]'
+const sensitiveFields = 'input[type="password"],input[autocomplete*="password"],input[autocomplete="one-time-code"],input[autocomplete^="cc-"]'
+function keepBingMenu(hit) {
+  return bingPageKind() && hit?.closest?.('a,button,img,video,audio,[role=button],#b_header,#b_context,#id_h,.lf_area')
+}
+function savePageSnapshot() {
+  const restore=enabled
+  if (restore) disable()
+  let blob
+  try {
+    const copy=document.documentElement.cloneNode(true)
+    if(!copy.querySelector('base[href]')) {
+      const base=document.createElement('base');base.href=document.baseURI;copy.querySelector('head')?.prepend(base)
+    }
+    // The saved HTML is a snapshot, not a replay of all scripts and form actions.
+    for(const el of copy.querySelectorAll('script,iframe,frame,object,embed,meta[http-equiv="refresh" i]'))el.remove()
+    for(const el of copy.querySelectorAll('*'))for(const attr of [...el.attributes])if(/^on/i.test(attr.name))el.removeAttribute(attr.name)
+    blob=new Blob(['<!doctype html>\n',copy.outerHTML],{type:'text/html;charset=utf-8'})
+  } finally {if(restore)enable()}
+  const link=document.createElement('a')
+  const url=URL.createObjectURL(blob);link.href=url
+  link.download=(document.title.replace(/[\\/:*?"<>|]/g,'_').trim().slice(0,90)||'Page')+'.html'
+  link.click()
+  setTimeout(()=>URL.revokeObjectURL(url),30000)
+}
+const pageMenu=createPageMenu({zh:()=>/^(zh)(-|$)/i.test(document.documentElement.lang||navigator.language),onSave:savePageSnapshot})
+const showPageMenu=event=>pageMenu.show(event)
+const showButtonMenu=event=>pageMenu.show(event,true)
+let hold, heldClick
+function cancelHold() {
+  if (hold) clearTimeout(hold.timer)
+  hold = undefined
+}
+function startHold(event) {
+  cancelHold()
+  heldClick = undefined
+  if (!event.isPrimary || event.pointerType !== 'touch' || event.defaultPrevented || insideAccountFlyout(event)) return
+  const hit = event.composedPath()[0]
+  if (!(hit instanceof HTMLElement) || keepBingMenu(hit) || hit.closest(protectInput + ',button,[role=scrollbar]')) return
+  const { clientX, clientY, pointerId } = event
+  hold = { clientX, clientY, pointerId, timer: setTimeout(() => {
+    hold = undefined
+    if (!hit.isConnected) return
+    const request = new MouseEvent('contextmenu', { bubbles: true, composed: true, cancelable: true, button: 2, clientX, clientY })
+    hit.dispatchEvent(request)
+    if (request.defaultPrevented) heldClick = { hit, expires: performance.now() + 500 }
+  }, 550) }
+}
+function moveHold(event) {
+  if (hold && event.pointerId === hold.pointerId &&
+      Math.hypot(event.clientX - hold.clientX, event.clientY - hold.clientY) > 8) cancelHold()
+}
+function suppressHeldClick(event) {
+  if (!heldClick || performance.now() > heldClick.expires || !event.composedPath().includes(heldClick.hit)) return
+  heldClick = undefined
+  event.preventDefault()
+  event.stopImmediatePropagation()
+}
+function sync(record) { record.revision.value++ }
+function syncAll() {
+  for (const record of records.values()) sync(record)
+}
+function markIssueToken({kind,el,host}){
+  if(kind==='link'&&location.hostname==='github.com'&&el.closest('[data-testid="sidebar-labels-section"],[data-testid="sidebar-types-section"]')){
+    const token=el.querySelector('[class*="prc-Token-TokenBase"]')
+    if(token){
+      const paint=getComputedStyle(token)
+      host.setAttribute('data-wow-github-sidebar-token','')
+      host.style.setProperty('--wow-sidebar-token-fill',paint.backgroundColor)
+      host.style.setProperty('--wow-sidebar-token-text',paint.color)
+      host.style.setProperty('--wow-sidebar-token-border',paint.borderColor)
+    }
+  }
+}
+function colorChanged() {
+  theme.value = bingPageKind() ? bingSiteTheme() : siteTheme(themePreference.matches)
+  for (const record of records.values()){
+    record.mount.className='wow-bridge-scope '+className()
+    if(record.host.hasAttribute('data-wow-github-sidebar-token'))markIssueToken(record)
+  }
+  if (overlay) overlay.mount.className = 'wow-bridge-scope ' + className()
+  syncBingPage()
+  syncBingSearch()
+  const scope=bingSelector.current.value
+  if(scope) scope.mount.className='wow-bridge-scope '+className()
+  const pager=bingPager.current.value
+  if(pager)pager.mount.className='wow-bridge-scope '+className()
+
+  githubType.mount.className='wow-bridge-scope '+className()
+  githubGlobal.mount.className='wow-bridge-scope '+className()
+  if(githubSearch.current.value)githubSearch.current.value.mount.className='wow-bridge-scope '+className()
+  learnMenus.mount.className='wow-bridge-scope '+className()
+  for (const {mount} of [...bingRelated.current.value,...bingInlineNews.current.value,...bingPaa.current.value,...githubNav.current.value,...githubRail.current.value,...githubTree.current.value,...githubFiles.current.value,...githubToolbar.current.value,...dashboardSplit.current.value,...dashboardTitle.current.value,...learnControls.current.value,...siteHeader.current.value,...githubInfo.current.value,...githubFooter.current.value,...githubCookieDialog.current.value,...githubLoading.current.value,...githubMobile.current.value,...githubLanguages.current.value,...githubQuery.current.value,...githubAvatar.current.value]) mount.className='wow-bridge-scope '+className()
+  for (const {iconMount} of githubFiles.current.value) if(iconMount)iconMount.className='wow-bridge-scope '+className()
+  for (const surface of bingSurfaces.current.value) {
+      surface.mount.className='wow-bridge-scope '+className()
+      }
+}
+function focusProxy(record) {
+  const el = record.shadow.querySelector('input:not([disabled]), textarea:not([disabled]), button:not([disabled]), a[href], [role="slider"][tabindex]')
+  el?.focus({ preventScroll: true })
+}
+function nativeSnapshot(el, type) {
+  const overview=type.startsWith('summary-overview-')
+  const composer=type==='summary-overview-composer' ? overviewComposerParts(el) : null
+  return JSON.stringify([el.value, el.checked, el.indeterminate, el.selectedIndex,
+    composer && [composer.field?.value ?? composer.field?.textContent,composer.field?.getAttribute('placeholder'),
+      composer.submit?.getAttribute('aria-disabled'),composer.submit?.disabled,composer.submit?.getAttribute('aria-label')],
+    overview || ['button','link','related','accordion','summary-action'].includes(type) ? el.textContent : null,
+    type==='link' || overview ? [el.href,el.target,overview?el.querySelector('img')?.currentSrc:null] : null, el.getAttribute('aria-checked'), el.getAttribute('aria-valuenow'),
+    el.getAttribute('aria-valuemin'),el.getAttribute('aria-valuemax'),
+    el.matches(':disabled'), el.readOnly, el.getAttribute('aria-label'), el.getAttribute('min'), el.getAttribute('max'),
+    el.getAttribute('step'), el.getAttribute('placeholder'), el.getAttribute('aria-expanded'),
+    el.getAttribute('aria-pressed'),el.getAttribute('aria-disabled'),el.getAttribute('aria-controls'),el.getAttribute('class'),
+    type === 'select' ? [...el.options].map(o => [o.text, o.disabled, o.value, o.parentElement?.disabled]) : null])
+}
+function reflect(event) {
+  const record = records.get(event.target) ?? records.get(event.target.closest?.('['+MARK+']'))
+  if (record) sync(record)
+  if (event.type === 'change' && record?.kind === 'radio') syncAll()
+}
+function write(record, value, commit = false) {
+  const el = record.el
+  if (el.matches(':disabled') || el.readOnly) return
+  const old = el.value
+  const setter = el instanceof HTMLTextAreaElement ? nativeValue.textarea : nativeValue.input
+  setter?.call(el, value)
+  if (old !== el.value) {
+    record.dirty = true
+    valueEvent(el, 'input')
+  }
+  sync(record)
+  if (commit) commitChange(record)
+}
+function commitChange(record) {
+  if (!record.dirty) return
+  record.dirty = false
+  valueEvent(record.el, 'change')
+  sync(record)
+}
+function toggleNative(record) {
+  if (!record.el.matches(':disabled')) record.el.click()
+  syncAll()
+}
+function dateValue(record, value) {
+  const selected = typeof value === 'string' ? readDate(value.slice(0, 10)) : value
+  write(record, localDate(selected), true)
+}
+const localised = (zhText,enText)=>zh?zhText:enText
+function renderBingSpecial(record, common) {
+  const {el,kind}=record
+  const related = kind === 'related'
+  const accordion = kind === 'accordion'
+  const current = kind === 'page-current'
+  const previous = el.classList.contains('sb_pagP')
+  const next = el.classList.contains('sb_pagN')
+  const compact = current || kind === 'page-link'
+  const expanded = el.getAttribute('aria-expanded')==='true'
+  const caption = record.caption || trimText(el.getAttribute('aria-label'))
+  const glyph = related?'\uE721':accordion ? (expanded?'\uE70E':'\uE70D'):previous?'\uE76B':next?'\uE76C':''
+  const children = []
+  if (glyph) children.push(h(FontIcon,{Glyph:glyph, FontSize:related?20:16,'aria-hidden':'true',
+    class:compact?'':accordion?'wow-bing-control-tail':'wow-bing-control-glyph'}))
+  if (!next && !previous) children.push(h(TextBlock,{Text:caption,TextWrapping:related?'Wrap':'NoWrap',
+    class:compact?'':'wow-bing-control-text','aria-hidden':'true'}))
+  const body=()=>h(StackPanel,{class:compact?'wow-bing-pagination':'wow-bing-control-content',
+    Orientation:'Horizontal',HorizontalAlignment:compact?'Center':'Stretch',VerticalAlignment:'Stretch'},{default:()=>children})
+  if (related || accordion || current) return h(Button,{
+    ...common, Style:current?'AccentButtonStyle':bingButtonStyle(el), Padding:0,
+    HorizontalContentAlignment:current?'Center':'Stretch', VerticalContentAlignment:'Stretch',
+    IsTabStop:!current, 'aria-current':current?'page':undefined,
+    'aria-label':el.getAttribute('aria-label') || caption, 'aria-expanded':accordion ? String(expanded):undefined,
+    'aria-controls':accordion ? el.getAttribute('aria-controls'):undefined,
+    onClick:(_sender,args)=>{
+      if (current) return
+      const event = args?.OriginalEvent
+      if (related && (event?.ctrlKey || event?.metaKey || event?.shiftKey || event?.altKey)) {
+        el.dispatchEvent(new MouseEvent('click',event))
+      } else el.click()
+      if (accordion) sync(record)
+    }
+  },{default:body})
+  return h(HyperlinkButton,{
+    ...common, NavigateUri:el.href, TargetName:el.target||'_self',Padding:0,
+    Background:'{ThemeResource ControlFillColorDefaultBrush}',BorderBrush:'{ThemeResource ControlStrokeColorDefaultBrush}',
+    CornerRadius:4,Foreground:'{ThemeResource TextFillColorPrimaryBrush}',BorderThickness:1,
+    HorizontalContentAlignment:compact?'Center':'Stretch',VerticalContentAlignment:'Stretch',
+    'aria-label':el.getAttribute('aria-label') || caption || (next?localised('下一页','Next page'):localised('上一页','Previous page')),
+    onClick:(_sender,args)=>{
+      const event=args?.OriginalEvent
+      if(!event || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button!==0)return
+      args.Handled=true;el.click()
+    },
+  },{default:body})
+}
+function render(record) {
+  void record.revision.value
+  const el = record.el
+  const active = !el.matches(':disabled,[aria-disabled=true]')
+  const label = fieldLabel(el)
+  const common = { IsEnabled: active, 'aria-label': label || undefined }
+  const inputText = {
+    ...common, AutomationProperties: undefined,
+    Text: el.value, PlaceholderText: el.placeholder || '', MaxLength: el.maxLength > 0 ? el.maxLength : 0,
+    IsReadOnly: !!el.readOnly, ShowDeleteButton: false,
+    'onUpdate:Text': value => write(record, value),
+  }
+  const searchSize = record.search && record.height > 0
+    ? { Height: record.height, MinHeight: record.height, MaxHeight: record.height }
+    : {}
+  switch (record.kind) {
+    case 'summary-overview-composer':
+    case 'summary-overview-source':
+    case 'summary-overview-field':
+    case 'summary-overview-translate':
+    case 'summary-overview-action': return renderBingOverview(record,common)
+    case 'summary-icon':
+    case 'summary-link':
+    case 'summary-text': return renderBingSummary(record,common)
+    case 'summary-action': return h(Button,{
+      ...common, Style:bingButtonStyle(el), Padding:0, 'aria-label':record.caption, onClick:()=>el.click(),
+    },{default:()=>h(StackPanel,{Orientation:'Horizontal',Spacing:7},{default:()=>[
+      h(TextBlock,{Text:record.caption,FontSize:14,VerticalAlignment:'Center'}),
+      h(FontIcon,{Glyph:el.querySelector('.rd_sl_svgr')?'\uE70E':'\uE70D',FontSize:16,VerticalAlignment:'Center'}),
+    ]})})
+    case 'search-go': return h(Button,{...common, Style:'AccentButtonStyle',Padding:0,
+      'aria-label':el.getAttribute('aria-label') || localised('搜索','Search'),onClick:()=>el.click()},
+      {default:()=>h(FontIcon,{Glyph:'\uE721',FontSize:20,'aria-hidden':'true'})})
+    case 'search-clear': return h(Button,{...common, Style:'SubtleButtonStyle',Padding:0,HorizontalContentAlignment:'Center',VerticalContentAlignment:'Center',
+      'aria-label':el.getAttribute('aria-label') || localised('清除','Clear'),onClick:()=>el.click()},
+      {default:()=>h(FontIcon,{Glyph:'\uE711',FontSize:18,'aria-hidden':'true'})})
+    case 'related':
+    case 'page-link':
+    case 'page-current':
+    case 'accordion': return renderBingSpecial(record, common)
+    case 'search-action': return renderBingSearchAction(record,common)
+    case 'read-more': return renderBingReadMore(record,common)
+    case 'news-text': return h(TextBlock,{Text:trimText(el.textContent),TextWrapping:'Wrap',
+      FontSize:parseFloat(record.mount.style.getPropertyValue('--wow-native-font-size')),Foreground:'{ThemeResource TextFillColorSecondaryBrush}'})
+    case 'news-headline': return h(HyperlinkButton,{NavigateUri:el.href,TargetName:el.target||'_self',Padding:0,
+      HorizontalAlignment:'Stretch',HorizontalContentAlignment:'Left',
+      onClick:(_sender,args)=>{
+        const event=args?.OriginalEvent
+        if(!event||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||event.button!==0)return
+        args.Handled=true;el.click()
+      }},{default:()=>h(TextBlock,{Text:trimText(el.textContent),TextWrapping:'Wrap',
+        FontSize:parseFloat(record.mount.style.getPropertyValue('--wow-native-font-size')),FontWeight:'SemiBold'})})
+    case 'news-icon': {
+      const item=newsIcon(el,bingPageKind())
+      if(!item)return null
+      return h(Button,{...common,Style:'SubtleButtonStyle',Padding:0,VerticalContentAlignment:'Center',HorizontalContentAlignment:'Center',
+        'aria-label':item.label,'aria-pressed':el.getAttribute('aria-pressed')||undefined,'aria-expanded':el.getAttribute('aria-expanded')||undefined,
+        onClick:()=>el.click()},{default:()=>h(FontIcon,{Glyph:item.glyph,FontSize:Math.max(6,Math.min(20,record.height-2)),'aria-hidden':'true'})})
+    }
+    case 'button': {
+      const pressed = el.getAttribute('aria-pressed')
+      if (!bingPageKind() && ['true','false'].includes(pressed)) return h(ToggleButton,{
+        ...common, Content:record.caption, IsChecked:pressed==='true', onClick:()=>el.click(),
+      })
+      return h(Button, { ...common, Style:bingPageKind()?bingButtonStyle(el):undefined, Content: el instanceof HTMLInputElement ?
+      (el.value || (el.type === 'reset' ? (zh ? '重置' : 'Reset') : (zh ? '提交' : 'Submit'))) : record.caption,
+      onClick: () => el.click() })
+    }
+    case 'link': return h(HyperlinkButton, {
+      ...(record.host.dataset.wowBingLink === 'result' ? { Padding:0, FontSize:parseFloat(record.mount.style.getPropertyValue('--wow-native-font-size')), HorizontalContentAlignment:'Left',VerticalContentAlignment:'Center' } : {}),
+      Content: record.caption, IsEnabled:active, 'aria-label':el.getAttribute('aria-label')||undefined,
+      NavigateUri: el.href, TargetName: el.target || '_self',
+      onClick: (_sender, args) => {
+        const event = args?.OriginalEvent
+        if (!event || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return
+        args.Handled = true
+        el.click()
+      },
+    })
+    case 'text': return h(TextBox, { ...inputText, ...searchSize, InputScope: record.search ? 'Search' : ({ url: 'Url', tel: 'TelephoneNumber', email:'EmailSmtpAddress' }[el.type] || 'Default') })
+    case 'textarea': return h(TextBox, { ...inputText, AcceptsReturn: true, TextWrapping: 'Wrap',
+      Height: Math.max(68, Math.min(360, record.height)), ...searchSize })
+    case 'checkbox': return h(CheckBox, { ...common, IsChecked: el.indeterminate ? null : el.checked, 'onUpdate:IsChecked': () => toggleNative(record) })
+    case 'switch': return h(ToggleSwitch, { ...common, IsOn: el instanceof HTMLInputElement ? el.checked : el.getAttribute('aria-checked')==='true', OnContent: '', OffContent: '', 'onUpdate:IsOn': () => toggleNative(record) })
+    case 'radio': return h(RadioButton, { ...common, IsChecked: el.checked, 'onUpdate:IsChecked': value => { if (value && !el.checked) toggleNative(record) } })
+    case 'number': return h(NumberBox, { ...common, Text: el.value, Value: el.valueAsNumber, SpinButtonPlacementMode: 'Inline',
+      PlaceholderText: el.placeholder, Minimum: sizeNumber(el.min, -Infinity), Maximum: sizeNumber(el.max, Infinity),
+      SmallChange: sizeNumber(el.step, 1), IsEnabled: active && !el.readOnly,
+      'onUpdate:Value': value => write(record, Number.isFinite(value) ? String(value) : ''),
+    })
+    case 'range': return h(Slider, { ...common, Value: el.valueAsNumber, Minimum: sizeNumber(el.min, 0), Maximum: sizeNumber(el.max, 100),
+      StepFrequency: sizeNumber(el.step, 1), IsThumbToolTipEnabled: false,
+      'onUpdate:Value': value => write(record, String(value)),
+    })
+    case 'select': {
+      const fingerprint = JSON.stringify([...el.options].map(o => [o.text, o.disabled || o.parentElement?.disabled === true]))
+      if (record.optionsFingerprint !== fingerprint) {
+        record.optionsFingerprint = fingerprint
+        record.options = [...el.options].map((o, index) => ({
+          Content: o.text, Text: o.text, Index: index,
+          IsEnabled: !o.disabled && !(o.parentElement instanceof HTMLOptGroupElement && o.parentElement.disabled),
+        }))
+      }
+      return h(ComboBox, {
+        ...common, Header: undefined, PlaceholderText: label, ItemsSource: record.options, SelectedIndex: el.selectedIndex,
+        onSelectionChanged: (_sender, args) => {
+          const index = args?.AddedItems?.[0]?.Index
+          if (!Number.isInteger(index) || index === el.selectedIndex || !record.options[index]?.IsEnabled) return
+          nativeValue.select?.call(el, index)
+          valueEvent(el, 'input')
+          valueEvent(el, 'change')
+          sync(record)
+        },
+      })
+    }
+    case 'date': return h(CalendarDatePicker, { ...common, Date: readDate(el.value), MinDate: readDate(el.min), MaxDate: readDate(el.max),
+      IsEnabled: active && !el.readOnly,
+      PlaceholderText: label, 'onUpdate:Date': value => dateValue(record, value),
+    })
+    case 'progress':
+      if (el.matches('div[role=progressbar],span[role=progressbar]')) return h(ProgressBar,{
+        Minimum:sizeNumber(el.getAttribute('aria-valuemin')??'',0),Maximum:sizeNumber(el.getAttribute('aria-valuemax')??'',100),
+        Value:sizeNumber(el.getAttribute('aria-valuenow')??'',0),IsIndeterminate:!el.hasAttribute('aria-valuenow'),'aria-label':label||undefined,
+      })
+      return h(ProgressBar, { Minimum: el instanceof HTMLMeterElement ? el.min : 0, Maximum: el.max,
+      Value: el.value, IsIndeterminate: el instanceof HTMLProgressElement && !el.hasAttribute('value'), 'aria-label': label || undefined })
+  }
+}
+
+const placement = ['verticalAlign','margin','alignSelf','justifySelf','order','gridArea','flexGrow','flexShrink','flexBasis',
+  'position','top','right','bottom','left','zIndex','transform','transformOrigin','float','clear','direction']
+function borderBoxHeight(el, css) {
+  const height = parseFloat(css.height)
+  if (!Number.isFinite(height)) return el.offsetHeight
+  return height + (css.boxSizing === 'border-box' ? 0
+    : ['paddingTop','paddingBottom','borderTopWidth','borderBottomWidth'].reduce((n, key) => n + (parseFloat(css[key]) || 0), 0))
+}
+function measureBingCaption(el) {
+  const tag = bingSpecial(el)
+  if (!['related','accordion'].includes(tag)) return null
+  const text = el.querySelector('.richrsrailsuggestion_text,.acf-accordion-item__title')
+  if (!text) return null
+  const outer = el.getBoundingClientRect(), inner = text.getBoundingClientRect()
+  const icon = el.querySelector('.richrsrailsuggestion_img')?.getBoundingClientRect()
+  return {font:getComputedStyle(text).fontSize, left:Math.max(0,inner.left-outer.left-1),top:Math.max(0,inner.top-outer.top-1),
+    height:parseFloat(getComputedStyle(text).lineHeight)||Math.max(inner.height,12),icon:icon?Math.max(0,icon.left-outer.left):8}
+}
+function readLayout(el, css = getComputedStyle(el)) {
+  const width = parseFloat(css.width)
+  const borders = ['paddingLeft','paddingRight','borderLeftWidth','borderRightWidth']
+    .reduce((n, key) => n + (parseFloat(css[key]) || 0), 0)
+  const visible = css.display !== 'none' && css.visibility === 'visible' && el.getClientRects().length
+  const special = measureBingCaption(el)
+  const height = borderBoxHeight(el, css)
+  const filterSlot = el.matches(bingMediaFilter) ? el.closest('#fltIdtCon')?.getBoundingClientRect().height : 0
+  return { special, props: placement.map(key => css[key]), width: Number.isFinite(width)
+    ? width + (css.boxSizing === 'border-box' ? 0 : borders) : el.offsetWidth, height: Math.max(height,filterSlot || 0),
+    block: ['block','flex','grid','flow-root'].includes(css.display), positioned: ['absolute','fixed'].includes(css.position), visible,
+    pad: ['paddingTop','paddingRight','paddingBottom','paddingLeft'].map(key=>parseFloat(css[key])||0),
+    captionFont:css.fontStyle+' '+css.fontWeight+' '+css.fontSize+' '+css.fontFamily, spacing:css.letterSpacing,
+    transform:css.textTransform,align:css.textAlign, font: special?.font ?? css.fontSize, line:special ? special.height+'px' : css.lineHeight }
+}
+const siteCaptions = new Map()
+function queueSiteCaption(record,caption) {
+  if (!siteCaptions.size) nextTick(()=>{
+    const pending = []
+    for (const [record,caption] of siteCaptions) {
+      if (!record.host.isConnected) continue
+      const element = prepareSiteCaption(record,caption)
+      if (element) pending.push([record.host,element,caption])
+    }
+    siteCaptions.clear()
+    const offsets = pending.map(args=>siteCaptionOffset(...args))
+    pending.forEach(([,element],index)=>{
+      if(offsets[index])element.style.setProperty('--wow-site-ink-offset',offsets[index])
+    })
+  })
+  siteCaptions.set(record,caption)
+}
+function applyLayout(record, layout) {
+  const style = record.host.style
+  placement.forEach((key, index) => { style[key] = layout.props[index] })
+  style.display = layout.block ? 'block' : 'inline-block'
+  if (record.el.matches(bingMediaFilter)) style.verticalAlign='top'
+  style.minWidth = '0'
+  style.maxWidth = '100%'
+  style.width = layout.width + 'px'
+  style.height = record.kind === 'related' ? 'auto' : layout.height + 'px'
+  if (bingPageKind() && record.kind === 'link' && record.el.matches('.b_algo h2 > a')) {
+    style.display = 'block'
+    style.width = 'fit-content'
+    style.height = 'auto'
+  }
+  if (!bingPageKind()) {
+    record.host.dataset.wowSiteKind = record.kind
+    if (record.kind==='link' || record.kind==='button') {
+      record.host.toggleAttribute('data-wow-site-caption',!!layout.caption)
+      if(layout.caption)queueSiteCaption(record,layout.caption)
+      const line = Math.min(layout.height-(record.kind==='button'?2:0), parseFloat(layout.line)||Math.ceil(parseFloat(layout.font)*1.25))
+      record.mount.style.setProperty('--wow-caption-font',layout.captionFont)
+      record.mount.style.setProperty('--wow-caption-line',line+'px')
+      record.mount.style.setProperty('--wow-caption-spacing',layout.spacing)
+      record.mount.style.setProperty('--wow-caption-transform',layout.transform)
+      record.mount.style.setProperty('--wow-caption-align',layout.align==='center'?'center':/right|end/.test(layout.align)?'end':'start')
+    }
+  }
+  record.host.setAttribute('data-wow-bridge-sized','')
+  if (record.kind==='news-headline') {
+    record.host.setAttribute('data-wow-bing-link','news')
+    style.height='auto'
+  }
+  if (record.kind==='news-text') {
+    record.host.setAttribute('data-wow-news-text','')
+    if(layout.block)style.height='auto'
+  }
+  if (record.kind==='summary-text' && layout.block) style.height='auto'
+  if (bingSpecial(record.el) || record.kind==='search-action' || record.kind==='read-more' || record.kind.startsWith('summary-')) record.host.setAttribute('data-wow-bing-control',record.kind)
+  if (record.kind==='summary-icon' && record.el.matches('button[id^=devmag_cpy_]')) record.host.setAttribute('data-wow-summary-copy','')
+  if (record.kind==='summary-overview-action' && record.el.matches('.cht_codblk_copy')) record.host.setAttribute('data-wow-overview-copy','')
+  if (record.kind==='summary-overview-action' && record.el.matches(overviewShowAllSelector)) record.host.setAttribute('data-wow-overview-show-all','')
+  if (layout.special) for(const [field,value] of Object.entries(layout.special)) {
+    if (field==='font') continue
+    const property=field==='icon'?'icon-left':'text-'+field
+    record.mount.style.setProperty('--wow-bing-'+property,value+'px')
+  }
+  record.mount.style.setProperty('--wow-native-height',layout.height+'px')
+  const [top,right,bottom,left]=layout.pad
+  const maxVertical = Math.max(0,(layout.height-(parseFloat(layout.font)||14)-2)/2)
+  record.mount.style.setProperty('--wow-native-text-padding',[Math.min(top,maxVertical),right,Math.min(bottom,maxVertical),left].map(n=>n+'px').join(' '))
+  record.mount.style.setProperty('--wow-native-pad-left',left+'px')
+  record.mount.style.setProperty('--wow-native-pad-right',right+'px')
+  record.mount.style.setProperty('--wow-native-font-size',layout.font)
+  record.mount.style.setProperty('--wow-native-line-height',layout.line)
+  if (record.height !== layout.height) {
+    record.height = layout.height
+    sync(record)
+  }
+}
+const searchParents = new Map()
+let searchResizeObserver
+function trackSearchParent(record, parent) {
+  record.searchParent = parent
+  if (!searchResizeObserver) searchResizeObserver = new ResizeObserver(queueLayout)
+  const count = searchParents.get(parent) ?? 0
+  if (!count) searchResizeObserver.observe(parent)
+  searchParents.set(parent, count + 1)
+}
+function untrackSearchParent(record) {
+  if (!record.searchParent) return
+  const parent = record.searchParent
+  const count = searchParents.get(parent) ?? 0
+  if (count > 1) searchParents.set(parent, count - 1)
+  else {
+    searchParents.delete(parent)
+    searchResizeObserver?.unobserve(parent)
+  }
+}
+let layoutFrame = 0
+function holdBingScrollExtent() {
+  const root=document.scrollingElement
+  if (!root || bingPageKind()!=='results' || root.scrollHeight-root.clientHeight-root.scrollTop>root.clientHeight) return null
+  // A synchronous layout read can clamp scrollTop while the replacement
+  // controls are temporarily out of flow. Keep the old extent until they are
+  // back, without scrolling the page or masking a real change in final height.
+  const spacer=document.createElement('span')
+  spacer.setAttribute(SHELL,'')
+  spacer.setAttribute('aria-hidden','true')
+  spacer.style.cssText='position:absolute!important;display:block!important;visibility:hidden!important;'+
+    'pointer-events:none!important;overflow-anchor:none!important;left:0!important;width:1px!important;height:1px!important;'+
+    'top:'+Math.max(0,root.scrollHeight-1)+'px!important'
+  document.documentElement.append(spacer)
+  return spacer
+}
+function queueLayout() {
+  if (layoutFrame || !enabled) return
+  layoutFrame = requestAnimationFrame(() => {
+    layoutFrame = 0
+    const entries = [...records.values()].filter(r => r.el.isConnected && r.host.isConnected)
+    const positions=entries.map(({host})=>host.style.position)
+    const extent=entries.length ? holdBingScrollExtent() : null
+    try {
+      for(const {el,host} of entries) {
+        el.setAttribute(MEASURE,'')
+        host.style.position='fixed'
+      }
+      let layouts
+      try {
+        layouts=entries.map(record=>{
+          const {el,kind}=record
+          if (identify(el)!==kind) return null
+          const css=getComputedStyle(el)
+          if (!bingPageKind() && !siteFits(el,kind,css,true)) return null
+          const layout=readLayout(el,css)
+          if (!bingPageKind() && (kind==='link'||kind==='button')) layout.caption=measureSiteCaption(el,css)
+          if (layout.visible && ['button','link','related','accordion','summary-action'].includes(kind)) {
+            const text=bingSpecial(el) ? trimText((el.querySelector('.richrsrailsuggestion_text,.acf-accordion-item__title')||el).textContent)
+              : el instanceof HTMLInputElement ? '' : visibleCaption(el)
+            if (!text && !(el instanceof HTMLInputElement)) return null
+            if (record.caption!==text) {record.caption=text;sync(record)}
+          }
+          return layout
+        })
+      } finally {
+        entries.forEach(({el,host},index)=>{el.removeAttribute(MEASURE);host.style.position=positions[index]})
+      }
+      entries.forEach((record,index)=>{
+        const layout=layouts[index]
+        if(!layout){unregister(record);return}
+        if(!layout.visible){record.host.style.display='none';return}
+        applyLayout(record,layout)
+      })
+      scan()
+    } finally {
+      extent?.remove()
+    }
+  })
+}
+const BING_ROW = 'data-wow-bing-search'
+const BING_PAGE = 'data-wow-bing-page'
+const bingSelector = createBingSelector({makeScope,shell:SHELL})
+const bingPager = createBingPager({makeScope})
+const githubMobile = createGithubMobile({makeScope})
+const githubCookieDialog = createGithubCookieDialog({makeScope})
+const githubFooter = createGithubFooter({makeScope})
+const githubLoading = createGithubLoading({makeScope})
+const githubGlobal = createGithubGlobal({makeScope})
+const githubAvatar = createGithubAvatar({makeScope})
+const githubType = createGithubType({makeScope})
+const githubQuery = createGithubQuery({makeScope})
+const githubLanguages = createGithubLanguages({makeScope})
+const githubInfo = createGithubInfo({makeScope})
+const githubSearch = createGithubSearch({makeScope,onReady:queueScan,theme})
+const siteHeader = createSiteHeader({makeScope})
+const learnMenus = createLearnMenu({makeScope})
+const learnControls = createLearn({makeScope})
+const githubToolbar = createGithubToolbar({makeScope})
+const githubFiles = createGithubFiles({makeScope})
+const githubTree = createGithubTree({makeScope})
+const githubNav = createGithubNav({makeScope})
+const dashboardTitle = createDashboardTitle({makeScope})
+const dashboardMenu = createDashboardMenu({makeScope})
+const dashboardSplit = createDashboardSplit({makeScope,openCopilot:dashboardMenu.openCopilot})
+const githubRail = createGithubRail({makeScope})
+const bingPaa = createBingPaa({makeScope})
+const bingRelated = createBingRelated({makeScope})
+
+const bingInlineNews = createBingInlineNews({makeScope})
+const bingSurfaces = createBingSurfaces({makeScope,shell:SHELL})
+const overviewDecorations = createBingOverviewDecorations(makeScope)
+const bingQuery = createBingQuery({ makeScope,theme,portal:()=>overlay })
+const bingSuggestions = createBingSuggestions({setSuggestions:model=>bingQuery.setSuggestions(model)})
+
+function bingPageKind() {
+  if (!['bing.com','www.bing.com','cn.bing.com'].includes(location.hostname)) return ''
+  if (location.pathname === '/') return 'home'
+  if (/^\/dict\/search\/?$/i.test(location.pathname)) return 'dictionary'
+  if (/^\/(?:academic\/)?search\/?$/i.test(location.pathname)) return 'results'
+  if (/^\/news(?:\/search)?\/?$/i.test(location.pathname)) return 'news'
+  if (/^\/(?:images|videos)(?:\/search)?\/?$/i.test(location.pathname)) return 'media'
+  return ''
+}
+function syncBingPage() {
+  const kind = bingPageKind()
+  const root = document.documentElement
+  if (!kind) { root.removeAttribute(BING_PAGE); return }
+  if (root.getAttribute(BING_PAGE) !== kind) root.setAttribute(BING_PAGE,kind)
+  // Match the host site's theme, not the operating system when Bing is using a different theme.
+  const siteTheme = bingSiteTheme()
+  if (siteTheme !== theme.value) colorChanged()
+}
+function bingSiteTheme() {
+  const dark = document.body?.matches('.b_dark,.b_drk') ||
+    document.documentElement.classList.contains('b_dark') ||
+    getComputedStyle(document.documentElement).colorScheme === 'dark'
+  return dark ? 'dark' : 'light'
+}
+function markBingLink(record) {
+  if (!bingPageKind() || record.kind !== 'link' || record.host.hasAttribute('data-wow-bing-link')) return
+  const { el, host } = record
+  if (el.matches('.b_algo h2 a,.b_ans h2 a,.news-card h2 a,.newsitem h2 a')) host.dataset.wowBingLink = 'result'
+  else if (el.closest('#b_footer')) host.dataset.wowBingLink = 'nav'
+}
+let bingRow, bingPaint, bingPaintText
+function bingSearchForm(el) {
+  const form = el.closest('form#sb_form')
+  return form?.querySelector('#sb_form_q[name="q"]') ? form : null
+}
+function syncBingSearch() {
+  const box = document.querySelector('form#sb_form #sb_form_q[name="q"]')
+  // Home and results have different wrappers. Do not style the SERP logo link.
+  const next = bingPageKind() ? (box?.closest('.b_searchboxForm') ?? box?.closest('form#sb_form')) : undefined
+  if (bingRow !== next) {
+    bingRow?.removeAttribute(BING_ROW)
+    bingRow = next
+    bingRow?.setAttribute(BING_ROW, '')
+  }
+  const kind = bingPageKind()
+  bingQuery.sync(kind && kind !== 'home' ? bingRow : null)
+  if (!kind || kind === 'home' || !overlay) {
+    if (bingPaintText) { bingPaint.replaceSync(''); bingPaintText = '' }
+    return
+  }
+  const brush = getComputedStyle(overlay.mount)
+  const declarations = ['SolidBackgroundFillColorBaseBrush','TextFillColorPrimaryBrush','TextFillColorSecondaryBrush',
+    'DividerStrokeColorDefaultBrush','ControlFillColorSecondaryBrush','ControlFillColorTertiaryBrush','ControlStrokeColorDefaultBrush','AccentTextFillColorPrimaryBrush']
+    .map(name=>[name,brush.getPropertyValue('--' + name).trim()])
+    .filter(([,value]) => CSS.supports('color',value))
+    .map(([name,value]) => '--wow-bing-' + name + ':' + value)
+  const css = ':root[' + BING_PAGE + ']{' + declarations.join(';') + '}'
+  if (css !== bingPaintText) { bingPaint.replaceSync(css); bingPaintText = css }
+}
+const onQzone = () => /(?:^|\.)(?:qzone|qzs)\.qq\.com$/i.test(location.hostname)
+function preserveSiteControl(el) {
+  // Learn menus rely on trigger + panel adjacency. Its TOC, tables and prose rely on native inline layout.
+  if (location.hostname === 'learn.microsoft.com' || isSiteHeaderSource(el)) return true
+  if(isBingRelatedSource(el) || isInlineNewsSource(el) || isBingPaaSource(el) || isGithubMobileSource(el) || isGithubLanguageSource(el) || isGithubQuerySource(el) || isGithubTreeSource(el) || isGitHubNavSource(el) || isGithubFileSource(el) || isGithubFooterSource(el) || isGithubCookieDialogSource(el) || isGithubToolbarSource(el) || isDashboardSplitSource(el))return true
+  if(bingOverviewKind(el,bingPageKind()))return false
+  if (bingSearchAction(el,bingPageKind()) || bingSpecial(el) || isBingReadMore(el,bingPageKind()) || bingSummaryKind(el,bingPageKind())) return false
+  const kind = bingPageKind()
+  if (kind === 'dictionary' || kind === 'media') return true
+  if (kind && newsScope(el,kind) && !isBingScopeSource(el) && !bingSearchForm(el)) return false
+  if (kind) return isBingScopeSource(el) || !!el.closest('#b_header,#id_container,#id_h,#b_primary_nav_scope,.b_scopebar,#sw_as,.lf_area,#webid,.def_fl,#b_results li:not(.b_algo),#b_context') || !!bingSearchForm(el) ||
+    (kind==='results' && !el.matches('#b_results .b_algo h2 > a[href],#b_footer a[href]')) ||
+    (!!el.closest('#b_results') && !el.matches('.b_algo h2 > a[href]'))
+  if(isDashboardFeedbackControl(el))return false
+  if (keepSiteWidget(el,el.hasAttribute(MARK)) || (el.form || el.closest('form'))?.querySelector(sensitiveFields) ||
+      el.matches('input[autocomplete~=username],input[autocomplete~=one-time-code],input[autocomplete*="cc-"]')) return true
+  if (!onQzone()) return false
+  // Qzone's menu/feed shells own fixed-position slots and image overlays.
+  // Only replace simple, in-flow form fields; keep its tabs, icon actions and popup controls.
+  if (!el.matches('input:not([type]),input[type="text"],input[type="search"],textarea,select,input[type="checkbox"],input[type="radio"]')) return true
+  if (el.hasAttribute(MARK)) return false
+  const css=getComputedStyle(el)
+  return !['static','relative'].includes(css.position) || css.transform!=='none' || css.float!=='none'
+}
+function register(el) {
+  // Bing's suggestion, voice, Lens, clear and submit actions require its original nodes.
+  if (records.has(el) || !(el instanceof HTMLElement) || preserveSiteControl(el)) return
+  const kind = identify(el)
+  if (!kind || !eligible(el)) return
+  if (kind==='link' && el.getClientRects().length!==1) {
+    // Inline emphasis creates multiple boxes on the same baseline. Keep
+    // multi-line and rich headings native rather than clipping a proxy.
+    if (!bingPageKind() || !el.matches('.b_algo h2 > a') || el.querySelector(':not(strong,b,em)') ||
+      el.getBoundingClientRect().height > parseFloat(getComputedStyle(el).lineHeight) + 1) return
+  }
+  const css = getComputedStyle(el)
+  if (!bingPageKind() && !siteFits(el,kind,css,false)) return
+  const rect = el.getBoundingClientRect()
+  const root = makeScope('span')
+  const { host, shadow } = root
+  const search = (kind === 'text' || kind === 'textarea') && isSearchField(el)
+  const layout = readLayout(el, css)
+  if (!bingPageKind() && (kind==='link'||kind==='button')) layout.caption=measureSiteCaption(el,css)
+  const record = { ...root, el, kind, search, caption: bingSpecial(el) ? trimText((el.querySelector('.richrsrailsuggestion_text,.acf-accordion-item__title') || el).textContent) : ['button','link'].includes(kind) ? visibleCaption(el) : '', revision: ref(0), height: layout.height || rect.height,
+    originalTab: el.getAttribute('tabindex'), originalAria: el.getAttribute('aria-hidden'),
+    snapshot: nativeSnapshot(el, kind), dirty: false, focus: null }
+  applyLayout(record, layout)
+  markBingLink(record)
+  markIssueToken(record)
+  // Keep the real DOM control in its form. Its value, name and validity still belong to the site.
+  record.focus = () => { if (enabled) focusProxy(record) }
+  if(kind==='read-more') placeBingReadMore(el,host)
+  else el.after(host)
+  el.setAttribute(MARK, '')
+  el.setAttribute('tabindex', '-1')
+  el.setAttribute('aria-hidden', 'true')
+  el.addEventListener('focus', record.focus)
+  host.addEventListener('click', event => {
+    event.stopPropagation()
+    if (kind==='summary-overview-translate') event.preventDefault()
+    // A wrapping HTML label must not activate the original checkbox a second time.
+    if ((kind === 'checkbox' || kind === 'switch') && el.closest('label')) event.preventDefault()
+  })
+  host.addEventListener('input', event => event.stopPropagation())
+  host.addEventListener('change', event => event.stopPropagation())
+  shadow.addEventListener('focusout', () => commitChange(record))
+  if (kind==='summary-overview-field') shadow.addEventListener('keydown',event=>submitOverviewField(el,event),true)
+  if (kind==='summary-overview-composer') shadow.addEventListener('keydown',event=>{
+    if (event.composedPath()[0]?.matches?.('input,textarea')) {
+      const field=overviewComposerParts(el).field
+      if(field)submitOverviewField(field,event)
+    }
+  },true)
+  if (kind === 'range') {
+    shadow.addEventListener('pointerup', () => commitChange(record))
+    shadow.addEventListener('keyup', () => commitChange(record))
+  }
+  // TextBox consumes Enter in its own keydown handler. Handle the original
+  // single-line form action once, before the package handles the keystroke.
+  if (kind === 'text') shadow.addEventListener('keydown',event=>{
+    if (event.key!=='Enter' || event.isComposing || event.keyCode===229 || event.defaultPrevented || !el.form) return
+    event.preventDefault()
+    submitByEnter(el)
+  },true)
+  shadow.addEventListener('keydown', event => {
+    if (kind !== 'radio' || !el.name || !['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key)) return
+    const group = [...records.values()].filter(r => r.kind === 'radio' && r.el.name === el.name && r.el.form === el.form && !r.el.matches(':disabled'))
+    if (group.length < 2) return
+    const shift = ['ArrowLeft','ArrowUp'].includes(event.key) ? -1 : 1
+    const next = group[(group.indexOf(record) + shift + group.length) % group.length]
+    event.preventDefault()
+    focusProxy(next)
+    toggleNative(next)
+  })
+  records.set(el, record)
+  proxyOrigins.set(host, el)
+  if (el.parentElement) trackSearchParent(record, el.parentElement)
+  nextTick(()=>updateFieldLabel(record))
+}
+function updateFieldLabel(record) {
+  if (!labelShouldSet(record)) return
+  const target=record.shadow.querySelector('input,textarea,[role="combobox"],[role="slider"]')
+  if (!target) return
+  const name=fieldLabel(record.el)
+  if (name && name!==target.getAttribute('aria-label')) target.setAttribute('aria-label',name)
+  else if (!name && record.label) target.removeAttribute('aria-label')
+  record.label=name
+}
+function labelShouldSet(record) {
+  return ['text','textarea','number','select','range'].includes(record.kind)
+}
+function unregister(record) {
+  const { el, host } = record
+  const wasFocused = document.activeElement === host
+  records.delete(el)
+  untrackSearchParent(record)
+  el.removeEventListener('focus', record.focus)
+  el.removeAttribute(MARK)
+  const resetAttr = (name, value) => value === null ? el.removeAttribute(name) : el.setAttribute(name, value)
+  if (el.getAttribute('tabindex') === '-1') resetAttr('tabindex', record.originalTab)
+  if (el.getAttribute('aria-hidden') === 'true') resetAttr('aria-hidden', record.originalAria)
+  host.remove()
+  if (wasFocused && el.isConnected) el.focus({ preventScroll: true })
+}
+function scan() {
+  if (!enabled) return
+  if (!bingPageKind() && theme.value!==siteTheme(themePreference.matches)) colorChanged()
+  syncBingPage()
+  githubNav.sync(true)
+  dashboardMenu.sync(true)
+  githubRail.sync(true)
+  githubTree.sync(true)
+  githubFiles.sync(true)
+  githubFooter.sync(true)
+  githubCookieDialog.sync(true)
+  dashboardTitle.sync(true)
+  dashboardSplit.sync(true)
+  githubToolbar.sync(true)
+  learnControls.sync(true)
+  learnMenus.sync(true)
+  siteHeader.sync(true)
+  githubSearch.sync(true)
+  githubInfo.sync(true)
+  githubLanguages.sync(true)
+  githubQuery.sync(true)
+  githubType.sync(true)
+  githubAvatar.sync(true)
+  githubLoading.sync()
+  githubGlobal.sync(true)
+  githubMobile.sync(true)
+  bingSelector.sync(!!bingPageKind())
+  bingPager.sync(['results','news'].includes(bingPageKind()))
+  bingSurfaces.sync(bingPageKind())
+  overviewDecorations.sync(bingPageKind()==='results')
+  bingRelated.sync(['results','news'].includes(bingPageKind()))
+  bingPaa.sync(bingPageKind()==='results')
+  const field = document.querySelector('[data-wow-bing-query] #sb_form_q')
+  bingSuggestions.sync(field?.assignedSlot ? field : null)
+  bingInlineNews.sync(bingPageKind()==='results')
+  syncBingSearch()
+  scanTips()
+  for (const record of records.values()) {
+    if (!record.el.isConnected || !record.host.isConnected || record.el.hidden || preserveSiteControl(record.el) ||
+        identify(record.el)!==record.kind || (!bingPageKind() && record.el.nextElementSibling!==record.host)) unregister(record)
+    else if (!bingPageKind()) updateFieldLabel(record)
+  }
+  const selectors=bingPageKind()?supportedSelector:supportedSelector+','+extraSiteControls
+  for (const node of document.querySelectorAll(selectors)) {
+    if (records.size >= 350) break
+    register(node)
+  }
+  visible.value = [...records.values()]
+  scanScrollAreas()
+}
+function invalid(event) {
+  const record = records.get(event.target)
+  if (record) focusProxy(record)
+}
+function enable() {
+  enabled = true
+  installFonts()
+  const protectedSheet = new CSSStyleSheet()
+  protectedSheet.replaceSync('['+MARK+']{opacity:0!important;pointer-events:none!important;transition:none!important;animation:none!important}['+MARK+']:not(['+MEASURE+']){position:absolute!important;width:1px!important;height:1px!important;margin:0!important;padding:0!important;clip-path:inset(50%)!important;overflow:hidden!important;}['+SCROLL_MARK+']{scrollbar-color:transparent transparent!important;}' + '['+mirrorMarker+']{visibility:hidden!important;pointer-events:none!important}['+pseudoMarker+'=before]::before,['+pseudoMarker+'=after]::after,['+pseudoMarker+'=both]::before,['+pseudoMarker+'=both]::after{content:none!important;visibility:hidden!important}' + bingScopeCss + bingPagerCss + bingSurfaceCss + newsCss + bingRelatedCss + bingPaaCss + githubNavCss + dashboardMenuCss + dashboardSplitCss + dashboardTitleCss + githubRailCss + githubActivityGraphicCss + githubTreeCss + githubFileCss + githubToolbarCss + learnCss + learnMenuCss + siteHeaderCss + githubSearchCss + githubInfoCss + githubLanguagesCss + githubQueryCss + githubAvatarCss + githubLoadingCss + githubFooterCss + githubCookieDialogCss + githubGlobalCss + inlineNewsCss + readMoreCss + bingFooterCss + bingSuggestionsCss + summaryCopyCss + bingOverviewCss + bingPortraitCss)
+  hiddenSheet = protectedSheet
+  bingPaint = new CSSStyleSheet()
+  bingPaintText = undefined
+  document.adoptedStyleSheets = [...document.adoptedStyleSheets, protectedSheet,bingPaint]
+  overlay = makeScope('div')
+  overlay.host.setAttribute('data-wow-bridge-overlay', '')
+  overlay.host.style.display = 'contents'
+  overlay.mount.style.display = 'contents'
+  document.body.append(overlay.host)
+  anchor = document.createElement('span')
+  anchor.hidden = true
+  anchor.setAttribute(SHELL, '')
+  document.body.append(anchor)
+  // Vue portal targets owned by this extension are confined to its own styled shadow tree.
+  const renderer = createRenderer({ ...nodeOps, patchProp, querySelector: selector => {
+    if (selector === 'body') return overlay.mount
+    return overlay.shadow.querySelector(selector)
+  } })
+  mountApp = renderer.createApp({
+    setup: () => () => [
+      ...visible.value.map(r => h(Teleport, { key: r.el, to: r.mount }, [render(r)])),
+      bingSelector.render(Teleport),
+      bingPager.render(Teleport),
+      ...bingSurfaces.render(Teleport),
+      ...overviewDecorations.render(Teleport),
+      ...bingRelated.render(Teleport),
+      ...bingPaa.render(Teleport),
+      ...githubNav.render(Teleport),
+      dashboardMenu.render(Teleport),
+      ...githubRail.render(Teleport),
+      ...githubTree.render(Teleport),
+      ...githubFiles.render(Teleport),
+      ...githubToolbar.render(Teleport),
+      ...dashboardSplit.render(Teleport),
+      ...dashboardTitle.render(Teleport),
+      ...learnControls.render(Teleport),
+      learnMenus.render(Teleport),
+      ...siteHeader.render(Teleport),
+      githubSearch.render(Teleport),
+      ...githubInfo.render(Teleport),
+      ...githubLanguages.render(Teleport),
+      ...githubQuery.render(Teleport),
+      githubType.render(Teleport),
+      ...githubAvatar.render(Teleport),
+      ...githubLoading.render(Teleport),
+      ...githubFooter.render(Teleport),
+      ...githubCookieDialog.render(Teleport),
+      ...githubGlobal.render(Teleport),
+      ...githubMobile.render(Teleport),
+
+      ...bingInlineNews.render(Teleport),
+      h(Teleport, { to: overlay.mount }, [
+        ...scrollViews.value.map(renderScrollBar),
+        tipOpen.value?h(ToolTip, { Content: tipText.value, PlacementTarget: tipTarget.value, IsOpen: true, CornerRadius: 4 }):null,
+        textMenu.render(),
+        ...pageMenu.render(),
+      ]),
+    ],
+  })
+  registerWinUIComponents(mountApp)
+  mountApp.provide(xamlThemeKey, theme).provide('winuiTheme', theme)
+    .provide(i18nKey,createI18n(document.documentElement.lang || navigator.language))
+  mountApp.mount(anchor)
+  themePreference.addEventListener('change', colorChanged)
+  document.addEventListener('input', reflect, true)
+  document.addEventListener('change', reflect, true)
+  document.addEventListener('invalid', invalid, true)
+  document.addEventListener('load',iconLoaded,true)
+  document.addEventListener('reset', queueScan, true)
+  window.addEventListener('scroll', scrollSignal, { capture: true, passive: true })
+  window.addEventListener('resize', queueLayout, { passive: true })
+  document.fonts?.addEventListener('loadingdone', queueLayout)
+  window.addEventListener('popstate', queueScan)
+  window.addEventListener('pointerdown',textMenu.onPointerDown,true)
+  window.addEventListener('contextmenu',textMenu.show,true)
+  window.addEventListener('click',textMenu.remember,true)
+  window.addEventListener('keyup',textMenu.remember,true)
+  window.addEventListener('contextmenu', showButtonMenu, true)
+  window.addEventListener('contextmenu', showPageMenu)
+  window.addEventListener('pointerover', queueTip, true)
+  window.addEventListener('pointermove',updateTipPointer,true)
+  for (const type of ['pointerout','pointercancel']) window.addEventListener(type, leaveTip, true)
+  for (const type of ['pointerdown','scroll','blur']) window.addEventListener(type, dismissTip, true)
+  window.addEventListener('keydown', cancelTipOnEscape, true)
+  window.addEventListener('click',overviewInfoInteraction,true)
+  window.addEventListener('keydown',overviewInfoInteraction,true)
+  window.addEventListener('pointerdown', startHold, { passive: true })
+  window.addEventListener('pointermove', moveHold, { passive: true })
+  for (const type of ['pointerup','pointercancel','scroll','contextmenu']) window.addEventListener(type, cancelHold, { capture: true, passive: true })
+  window.addEventListener('click', suppressHeldClick, true)
+  observer = new MutationObserver(changes => {
+    const siteChanges = changes.filter(change => {
+      const target=change.target instanceof Element ? change.target : change.target.parentElement
+      if (target?.closest('[' + SHELL + ']')) return false
+      return change.type!=='characterData' || !!target?.closest('label,['+MARK+'],#id_d,#id_hbfo,[data-wow-bing-account-flyout-source],'+summaryContainer)
+    })
+    if (siteChanges.some(change => change.type!=='attributes' &&
+      (change.target.parentElement?.closest('['+MARK+']') || change.target.hasAttribute?.(MARK))) ||
+        siteChanges.some(change => change.type === 'attributes' && ['style','class','hidden'].includes(change.attributeName) &&
+      [...records.values()].some(r => change.target.contains(r.el)))) queueLayout()
+    else if (siteChanges.length) queueScan()
+    for (const change of siteChanges) if (change.attributeName==='aria-describedby' && change.target.matches?.(':hover,:focus-visible')) {
+      queueTip({composedPath:()=>[change.target],type:'pointerover'})
+    }
+  })
+  observer.observe(document.documentElement, {attributes:true,attributeFilter:['class','style','data-theme','data-color-mode','data-light-theme','data-dark-theme']})
+  observer.observe(document.body, { childList: true, subtree: true, attributes: true, characterData: true,
+    attributeFilter: ['type','role','hidden','inert','slot','disabled','readonly','multiple','autocomplete','aria-checked','aria-labelledby','aria-current','aria-selected','target','data-theme','aria-label','aria-expanded','value','checked','selected','href','class','style','title','data-tooltip','data-sbtip','data-sbtipx','data-second-sbtipx','aria-hidden','aria-busy','aria-disabled','data-copy-state','aria-controls','aria-describedby','aria-pressed','open','src','srcset'] })
+  poll = setInterval(() => {
+    if (document.hidden) return
+    bingQuery.refresh()
+    for (const r of records.values()) {
+      const next = nativeSnapshot(r.el, r.kind)
+      if (r.snapshot !== next) { r.snapshot = next; sync(r) }
+    }
+  }, 200)
+  scan()
+}
+function iconLoaded(event) {
+  if (bingPageKind() && event.target.matches?.('.wr_fav img,.sb_tween_favicon img')) queueScan()
+}
+function queueScan() {
+  clearTimeout(scanTimer)
+  scanTimer = setTimeout(scan, 50)
+}
+function disable() {
+  enabled = false
+  document.documentElement.removeAttribute('data-wow-bing-near-end')
+  observer?.disconnect()
+  clearTimeout(scanTimer)
+  clearInterval(poll)
+  themePreference.removeEventListener('change', colorChanged)
+  document.removeEventListener('input', reflect, true)
+  document.removeEventListener('change', reflect, true)
+  document.removeEventListener('invalid', invalid, true)
+  document.removeEventListener('load',iconLoaded,true)
+  document.removeEventListener('reset', queueScan, true)
+  window.removeEventListener('scroll', scrollSignal, true)
+  window.removeEventListener('resize', queueLayout)
+  document.fonts?.removeEventListener('loadingdone', queueLayout)
+  window.removeEventListener('popstate', queueScan)
+  window.removeEventListener('pointerdown',textMenu.onPointerDown,true)
+  window.removeEventListener('contextmenu',textMenu.show,true)
+  window.removeEventListener('click',textMenu.remember,true)
+  window.removeEventListener('keyup',textMenu.remember,true)
+  textMenu.reset()
+  window.removeEventListener('contextmenu', showButtonMenu, true)
+  window.removeEventListener('contextmenu', showPageMenu)
+  window.removeEventListener('pointerover', queueTip, true)
+  window.removeEventListener('pointermove',updateTipPointer,true)
+  for (const type of ['pointerout','pointercancel']) window.removeEventListener(type, leaveTip, true)
+  for (const type of ['pointerdown','scroll','blur']) window.removeEventListener(type, dismissTip, true)
+  window.removeEventListener('keydown', cancelTipOnEscape, true)
+  window.removeEventListener('click',overviewInfoInteraction,true)
+  window.removeEventListener('keydown',overviewInfoInteraction,true)
+  openedOverviewInfo?.removeAttribute('data-wow-overview-info-open')
+  openedOverviewInfo=undefined
+  dismissTip()
+  for (const [el,tip] of attributeTips) restoreTip(el,tip)
+  attributeTips.clear()
+  window.removeEventListener('pointerdown', startHold)
+  window.removeEventListener('pointermove', moveHold)
+  for (const type of ['pointerup','pointercancel','scroll','contextmenu']) window.removeEventListener(type, cancelHold, true)
+  window.removeEventListener('click', suppressHeldClick, true)
+  cancelHold()
+  heldClick = undefined
+  pageMenu.reset()
+  if (layoutFrame) cancelAnimationFrame(layoutFrame)
+  layoutFrame = 0
+  if (scrollFrame) cancelAnimationFrame(scrollFrame)
+  scrollFrame = 0
+  for (const el of scrollRecords.keys()) el.removeAttribute(SCROLL_MARK)
+  scrollRecords.clear()
+  scrollViews.value = []
+  if (location.protocol !== 'chrome-extension:') removeFonts()
+  bingSuggestions.reset()
+  bingQuery.reset()
+  mountApp?.unmount()
+  for (const record of [...records.values()]) unregister(record)
+  visible.value = []
+  anchor?.remove()
+  overlay?.host.remove()
+  bingRow?.removeAttribute(BING_ROW)
+  bingRow = undefined
+  document.documentElement.removeAttribute(BING_PAGE)
+  bingSelector.reset()
+  bingPager.reset()
+  bingRelated.reset()
+  bingPaa.reset()
+  githubNav.reset()
+  dashboardMenu.reset()
+  githubRail.reset()
+  githubTree.reset()
+  githubFiles.reset()
+  githubToolbar.reset()
+  dashboardSplit.reset()
+  dashboardTitle.reset()
+  learnControls.reset()
+  learnMenus.reset()
+  siteHeader.reset()
+  githubSearch.reset()
+  githubInfo.reset()
+  githubLanguages.reset()
+  githubQuery.reset()
+  githubType.reset()
+  githubAvatar.reset()
+  githubLoading.reset()
+  githubFooter.reset()
+  githubCookieDialog.reset()
+  githubGlobal.reset()
+  githubMobile.reset()
+  bingInlineNews.reset()
+  bingSurfaces.reset()
+  overviewDecorations.sync(false)
+  document.adoptedStyleSheets = document.adoptedStyleSheets.filter(sheet => ![hiddenSheet,bingPaint].includes(sheet))
+}
+function getStatus() {
+  const bing = bingSurfaces.current.value.length + bingRelated.current.value.length + bingPaa.current.value.length + bingInlineNews.current.value.length + Number(!!bingSelector.current.value) + Number(!!bingPager.current.value) + Number(!!document.querySelector('[data-wow-bing-query]'))
+  return { enabled, count: records.size + bing + githubNav.current.value.length + githubRail.current.value.length + githubFiles.current.value.length + githubToolbar.current.value.length + learnControls.current.value.length + siteHeader.current.value.length + githubInfo.current.value.length }
+}
+function toggle() {
+  if (enabled) disable()
+  else {
+    try { enable() } catch (error) { disable(); throw error }
+  }
+  return getStatus()
+}
+
+function extensionUI(isDemo) {
+  installFonts()
+  const { shadow, mount } = makeScope('div')
+  const host = document.querySelector('#app')
+  host.replaceChildren(shadow.host)
+  if (!isDemo) {
+    document.body.style.cssText = 'margin:0;width:365px;color-scheme:light dark'
+  }
+  themePreference.addEventListener('change', () => {
+    theme.value = themePreference.matches ? 'dark' : 'light'
+    mount.className = 'wow-bridge-scope ' + className()
+  })
+  const app = createApp({
+    setup() {
+      const status = ref(null)
+      const working = ref(false)
+      const message = ref('')
+      async function sendToCurrentPage(type) {
+        const [tab] = await chrome.tabs.query({ active: true, currentWindow: true })
+        if (tab?.id == null) throw Error('No active tab')
+        const result = await chrome.tabs.sendMessage(tab.id, { from: 'wow-controls', type })
+        if (!result || result.error) throw Error('Page bridge unavailable')
+        return result
+      }
+      function setUnavailable() {
+        message.value = zh ? '刷新普通网页后即可自动替换。浏览器设置页和扩展商店不能修改。' :
+          'Reload a regular web page to apply automatically. Browser settings and extension stores cannot be modified.'
+      }
+      async function refresh() {
+        if (isDemo) { status.value = getStatus(); return }
+        try { status.value = await sendToCurrentPage('status') } catch { setUnavailable() }
+      }
+      async function action(type = 'toggle-site') {
+        if (working.value || !status.value) return
+        working.value = true
+        message.value = ''
+        try {
+          status.value = isDemo ? toggle() : await sendToCurrentPage(type)
+        } catch {
+          setUnavailable()
+        } finally { working.value = false }
+      }
+      onMounted(refresh)
+      return () => h(StackPanel, { class: 'wow-action-panel', Spacing: 9 }, { default: () => [
+        h(TextBlock, { Text:'WinUI on Web', FontSize:22, FontWeight:'SemiBold' }),
+        h(TextBlock, { Text:zh ? '普通网页默认自动替换，可按网站关闭。' : 'Replacement is automatic. You can turn it off per website.', TextWrapping:'Wrap' }),
+        h(Button, { Style:'AccentButtonStyle', IsEnabled:!working.value && !!status.value, Content: status.value?.enabled ?
+          (zh ? '还原此网站' : 'Restore this website') : (zh ? '启用此网站' : 'Enable this website'),
+          onClick:() => action() }),
+        status.value?.enabled && status.value.scaleAvailable ? h(Button, { IsEnabled:!working.value,
+          Content: status.value.scaleActive ? (zh ? '恢复网站原缩放' : 'Restore original site scaling') : (zh ? '分开缩放布局和文字' : 'Scale layout and text separately'),
+          onClick:() => action('toggle-scale') }) : null,
+        status.value?.enabled ? h(TextBlock, { Text: (zh ? '已替换：' : 'Replaced: ') + status.value.count }) : null,
+        message.value ? h(TextBlock, { Text: message.value, TextWrapping:'Wrap' }) : null,
+        ...mappings.map(([type,component]) => h(TextBlock,{class:'mapping-row',Text:type+' → '+component,TextWrapping:'Wrap'})),
+        !isDemo ? h(HyperlinkButton,{Content:zh?'打开测试页':'Open test page',NavigateUri:chrome.runtime.getURL('demo.html'),TargetName:'_blank'}) : null,
+      ] })
+    },
+  })
+  // Full package is installed and registered inside the extension, not inside a site's global Vue app.
+  registerWinUIComponents(app)
+  app.provide(xamlThemeKey, theme).provide('winuiTheme', theme).mount(mount)
+}
+
+function startAutomaticReplacement() {
+  const setting = 'wow-disabled:' + location.origin
+  const scaleSetting = 'wow-text-scale:' + location.origin
+  const scaling = supportsSiteTextScale() ? createSiteTextScale() : null
+  let wantsScale = false
+  function readStatus() {
+    return { ...getStatus(), scaleAvailable: !!scaling && !scaling.siteManaged, scaleActive: !!scaling?.active }
+  }
+  function applyPreference(disabled) {
+    scaling?.set(!disabled && wantsScale)
+    if (disabled && enabled) disable()
+    if (!disabled && !enabled) toggle()
+    return readStatus()
+  }
+  async function configureSite() {
+    const preferences = await chrome.storage.local.get([setting, scaleSetting])
+    wantsScale = preferences[scaleSetting] === true
+    return applyPreference(preferences[setting] === true)
+  }
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area !== 'local' || (!Object.hasOwn(changes, setting) && !Object.hasOwn(changes, scaleSetting))) return
+    void configureSite().catch(() => {})
+  })
+  chrome.runtime.onMessage.addListener((message, sender, respond) => {
+    if (sender.id !== chrome.runtime.id || message?.from !== 'wow-controls') return false
+    if (message.type === 'status') { respond(readStatus()); return false }
+    if (message.type !== 'toggle-site' && message.type !== 'toggle-scale') return false
+    ;(async () => {
+      if (message.type === 'toggle-scale') {
+        if (!enabled || !scaling || scaling.siteManaged) { respond(readStatus()); return }
+        await chrome.storage.local.set({ [scaleSetting]: !wantsScale })
+      } else if (enabled) await chrome.storage.local.set({ [setting]: true })
+      else await chrome.storage.local.remove(setting)
+      respond(await configureSite())
+    })().catch(() => respond({ error: true }))
+    return true
+  })
+  void configureSite().catch(() => {})
+}
+if (!globalThis[KEY]) {
+  globalThis[KEY] = { toggle, status: getStatus }
+  if (location.protocol === 'chrome-extension:' && document.body.dataset.wowReplacerView) {
+    extensionUI(document.body.dataset.wowReplacerView === 'demo')
+  } else if (globalThis.chrome?.runtime?.id && globalThis.chrome?.storage?.local &&
+      /^https?:$/.test(location.protocol) && window.top === window) {
+    startAutomaticReplacement()
+  }
+}

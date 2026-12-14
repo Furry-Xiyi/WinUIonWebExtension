@@ -1,0 +1,20 @@
+
+:host([data-wow-summary-copy]) .wow-bridge-scope,
+:host([data-wow-summary-copy]) .wow-bridge-scope > .win-btn,
+:host([data-wow-overview-copy]) .wow-bridge-scope,
+:host([data-wow-overview-copy]) .wow-bridge-scope > .win-btn {
+  width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;
+  box-sizing:border-box;margin:0!important;padding:0!important;
+}
+:host([data-wow-summary-copy]) .win-button-content-presenter,
+:host([data-wow-overview-copy]) .win-button-content-presenter {
+  display:grid!important;place-items:center!important;
+  width:100%!important;height:100%!important;
+  min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;
+  margin:0!important;padding:0!important;box-sizing:border-box;
+}
+:host([data-wow-summary-copy]) :is(.win-font-icon,.win-animated-icon),
+:host([data-wow-overview-copy]) :is(.win-font-icon,.win-animated-icon) {
+  place-self:center!important;min-width:0!important;min-height:0!important;
+  max-width:22px!important;max-height:22px!important;
+}

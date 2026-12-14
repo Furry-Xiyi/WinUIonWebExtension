@@ -1,0 +1,43 @@
+
+:host([data-wow-bridge-overlay]) .wow-bing-rebuilt {
+  color:var(--TextFillColorPrimaryBrush);background:var(--SolidBackgroundFillColorBaseBrush);
+  box-sizing:border-box; min-height:100dvh; padding:24px max(16px,calc((100vw - 1260px)/2)); gap:18px!important;
+  font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+}
+:host([data-wow-bridge-overlay]) .wow-bing-rebuilt.wow-bing-home { align-items:center!important; justify-content:center!important; padding-top:80px; padding-bottom:28px; }
+.wow-bing-home .wow-bing-header,.wow-bing-home .wow-bing-trending,.wow-bing-home .wow-bing-footer { width:min(100%,790px); }
+.wow-bing-header-inner,.wow-bing-card-content { padding:16px; }
+.wow-bing-header-inner { gap:12px!important; }
+.wow-bing-brand-line,.wow-bing-tabs,.wow-bing-search-controls,.wow-bing-links {
+  flex-direction:row!important;align-items:center;
+}
+.wow-bing-tabs,.wow-bing-links { flex-wrap:wrap; }
+.wow-bing-brand { font-size:22px!important;font-weight:600; }
+.wow-bing-home .wow-bing-brand { font-size:32px!important; }
+.wow-bing-home .wow-bing-brand-line { margin-bottom:8px; }
+.wow-bing-search-controls { max-width:780px; }
+.wow-bing-search-controls .wow-bing-query { flex:1 1 auto; min-width:0; }
+.wow-bing-search-controls .win-btn { min-width:42px; }
+.wow-bing-columns { display:grid!important;grid-template-columns:minmax(0,1fr);align-items:start;gap:16px!important; }
+.wow-bing-columns.has-aside { grid-template-columns:minmax(0,2.2fr) minmax(245px,1fr); }
+.wow-bing-primary,.wow-bing-aside { min-width:0;gap:10px!important; }
+.wow-bing-tab.win-hyperlink-button { color:var(--TextFillColorPrimaryBrush)!important; }
+.wow-bing-tab-active.win-hyperlink-button { color:var(--AccentFillColorDefaultBrush)!important;box-shadow:inset 0 -2px var(--AccentFillColorDefaultBrush); }
+.wow-bing-section-title,.wow-bing-result-heading.win-hyperlink-button { font-size:18px!important;font-weight:600; }
+.wow-bing-result-heading.win-hyperlink-button { text-align:left; align-self:flex-start;padding-left:0;min-height:0;white-space:normal;overflow-wrap:anywhere; }
+.wow-bing-muted { color:var(--TextFillColorSecondaryBrush)!important; }
+.wow-bing-tag { color:var(--TextFillColorSecondaryBrush)!important; font-size:12px!important; }
+.wow-bing-media { display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:12px!important; }
+.wow-bing-footer { padding:8px; margin-top:8px; }
+.wow-bing-home .wow-bing-footer { margin-top:auto; }
+.wow-bing-snippet { overflow-wrap:anywhere; }
+@media(max-width:760px) {
+  :host([data-wow-bridge-overlay]) .wow-bing-rebuilt {padding:12px; }
+  :host([data-wow-bridge-overlay]) .wow-bing-rebuilt.wow-bing-home {padding-top:56px; }
+  .wow-bing-columns.has-aside { grid-template-columns:minmax(0,1fr); }
+}
+
+
+.wow-bing-scroller { width:100%; max-width:100vw; }
+.wow-bing-rebuilt,.wow-bing-header,.wow-bing-primary,.wow-bing-aside,.wow-bing-card,.wow-bing-card-content { min-width:0;max-width:100%; }
+.wow-bing-links .win-hyperlink-button,.wow-bing-card .win-hyperlink-button { max-width:100%;overflow-wrap:anywhere;white-space:normal; }

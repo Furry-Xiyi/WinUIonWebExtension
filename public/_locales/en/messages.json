@@ -1,0 +1,5 @@
+{
+  "extensionDescription": {
+    "message": "Automatically replaces supported web controls with WinUI on Web controls."
+  }
+}
