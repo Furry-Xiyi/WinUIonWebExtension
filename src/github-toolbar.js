@@ -10,6 +10,8 @@ const modes='button[data-telemetry-action^="code_view.blob.select_"][aria-presse
 const density='button[data-telemetry-action^="shared.list_view.select_"][data-telemetry-action$="_density"][aria-pressed]'
 const modesGroup='[data-component="SegmentedControl"]:has('+modes+')'
 const densityGroup='[data-component="SegmentedControl"]:has('+density+')'
+const cloneProtocol='button[data-telemetry-action="code_view.code_menu.select_protocol"][aria-pressed]'
+const cloneGroup='[data-component="AnchoredOverlay"] [data-component="SegmentedControl"]:has('+cloneProtocol+')'
 const stateGroup=':is([id$="-list-view-metadata"],[id$="-list-view-metadata"] > div):has(>a[href*="state%3Aopen"]):has(>a[href*="state%3Aclosed"])'
 const groups=[modesGroup,densityGroup,stateGroup].join(',')
 const prFilter='[role="toolbar"] button[data-action-bar-picker-anchor]'
@@ -62,7 +64,8 @@ export const githubToolbarShadowCss=`
 .wow-dashboard-group-content > kbd{font:inherit;font-size:11px;border:1px solid var(--ControlStrokeColorDefaultBrush);border-radius:3px;padding:0 4px;margin-inline-start:auto;flex:none}
 
 :host([data-wow-github-dashboard-toolbar]) .wow-github-icon .win-button-content-presenter{padding:0!important;width:100%!important;height:100%!important;justify-content:center;max-width:none!important;max-height:none!important}
-:host(:is([${HOST}=mode],[${HOST}=density],[${HOST}=states])) .win-selector-bar {display:flex;align-items:center;min-width:0;max-width:100%}
+:host(:is([${HOST}=mode],[${HOST}=density],[${HOST}=states],[${HOST}=clone-protocol])) .win-selector-bar {display:flex;align-items:center;min-width:0;max-width:100%}
+:host([${HOST}=clone-protocol]) .win-selector-bar {flex-wrap:wrap}
 :host([${HOST}=action]) .win-btn,:host([${HOST}=action]) .win-hyperlink-button {
   min-height:28px;min-width:28px;margin:0;box-sizing:border-box}
 :host([${HOST}=action]) .win-button-content-presenter,:host([${HOST}=action]) .win-hyperlink-content-presenter {
@@ -84,6 +87,18 @@ function label(el) {
 
 function read(node) {
   if(node.hasAttribute('data-wow-dashboard-split-member'))return null
+  if(node.matches(cloneGroup)) {
+    const buttons=[...node.querySelectorAll(':scope > li > '+cloneProtocol)]
+    if(buttons.length!==node.querySelectorAll('button').length)return null
+    const rows=buttons.map(el=>{
+      const caption=el.querySelector('[data-text]')?.getAttribute('data-text')||label(el)
+      return {el,tag:caption,label:caption,disabled:el.disabled||el.getAttribute('aria-disabled')==='true',
+        selected:el.getAttribute('aria-pressed')==='true'}
+    })
+    const active=rows.filter(row=>row.selected)
+    if(rows.length<2||active.length!==1||rows.some(row=>!row.tag)||new Set(rows.map(row=>row.tag)).size!==rows.length)return null
+    return {type:'clone-protocol',rows,active:active[0].tag,label:node.getAttribute('aria-label')||'Clone protocol'}
+  }
   if(node.matches(stateGroup)) {
     const links=[...node.querySelectorAll(':scope > a[href]')]
     if(links.length!==2 || node.querySelector('button,input,[role=button]'))return null
@@ -222,18 +237,20 @@ export function createGithubToolbar({makeScope}) {
   }
   function sync(enabled){
     const route=location.pathname.split('/')[3]
-    if(!enabled || location.hostname!=='github.com' || (!['blob','issues','pulls'].includes(route)&&location.pathname!=='/search'&&!isDashboardPage()&&!sharedGithubHeader())){
+    if(!enabled || location.hostname!=='github.com'){
       if(entries.size)reset()
       return
     }
+    const full=['blob','issues','pulls'].includes(route)||location.pathname==='/search'||isDashboardPage()||sharedGithubHeader()
+    const candidates=full?groups+','+actionSelector+','+cloneGroup:cloneGroup
     for(const entry of entries.values()){
-      const next=entry.node.isConnected && read(entry.node)
+      const next=entry.node.isConnected && entry.node.matches(candidates) && read(entry.node)
       if(!next || !entry.host.isConnected){clear(entry);continue}
       entry.position?.()
       const previous=entry.state.value
       if(fingerprint(next)!==fingerprint(previous)||next.rows?.some((row,i)=>row.el!==previous.rows?.[i]?.el))entry.state.value=next
     }
-    for(const node of document.querySelectorAll(groups+','+actionSelector)){
+    for(const node of document.querySelectorAll(candidates)){
       if(entries.has(node))continue
       const plan=read(node)
       if(!plan)continue

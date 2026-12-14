@@ -3,28 +3,99 @@
 <body data-wow-replacer-view="demo">
 <div id="app"></div>
 <main id="demo-content">
-<h1>HTML 控件对照</h1>
-<div id="scroll-sample"><div>Scrollbar test</div></div><form id="sample">
-  <label class="demo-field">Text <input id="sample-text" name="title" value="Old" required maxlength="40"></label>
-  <label class="demo-field">Textarea <textarea name="notes" rows="3">Hello</textarea></label>
-  <label><input name="enabled" id="sample-check" type="checkbox"> Checkbox</label>
-  <label><input name="switch" type="checkbox" role="switch"> Switch</label>
-  <label><input name="choice" type="radio" value="a" checked> A</label>
-  <label><input name="choice" type="radio" value="b"> B</label>
-  <label class="demo-field">Number <input name="count" type="number" value="2" min="0" max="20"></label>
-  <label class="demo-field">Range <input name="level" type="range" value="3" min="0" max="10"></label>
-  <label class="demo-field">Select <select id="sample-select" name="color"><option>Red</option><option>Green</option><option>Blue</option></select></label>
-  <label class="demo-field">Date <input name="date" type="date" value="2026-12-13"></label>
-  <label class="demo-field">Progress <progress value="3" max="10"></progress></label>
-  <label class="demo-field">Meter <meter value="3" max="10"></meter></label>
-  <div class="demo-actions"><button id="submit" type="submit">提交</button><button type="reset">恢复默认</button>
-  <a href="#next"><span>普通链接</span></a></div>
-</form>
-<div id="search-sizing">
-  <form id="stretch-search" role="search"><input id="hero-query" type="search" aria-label="Search"><button id="hero-mic" type="button" aria-label="Voice search"><svg viewBox="0 0 16 16" width="16" height="16"><circle cx="8" cy="8" r="4"/></svg></button><button id="hero-go" type="button" aria-label="Submit search"><svg viewBox="0 0 16 16" width="16" height="16"><path d="M1 1L15 15" stroke="currentColor"/></svg></button></form>
-  <form id="textarea-search" action="/search"><textarea name="q" id="hero-textarea" rows="1" aria-label="Search"></textarea></form>
+<section id="demo-catalog" aria-labelledby="catalog-title">
+  <h1 id="catalog-title">HTML 控件目录</h1>
+  <p>关闭替换看浏览器原样；开启后，每项会标注「已替换」或「保留原版」。只在本页测试，不会上传数据或文件。</p>
+  <h3>表单输入类型</h3>
+  <div id="catalog-inputs">
+    <div class="catalog-grid"><div class="catalog-item"><div class="catalog-heading"><label for="catalog-text">文本</label> <code>input:text</code><span class="catalog-status" data-catalog-status="catalog-text">原版</span></div><input id="catalog-text" type="text" placeholder='输入文本'>
 </div>
-<button id="a11y-icon" type="button" title="Search icon tooltip"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">Search</span></button>
-<h2 id="next">结果</h2><pre id="result" aria-live="polite"></pre>
+<div class="catalog-item"><div class="catalog-heading"><label for="catalog-search">搜索</label> <code>input:search</code><span class="catalog-status" data-catalog-status="catalog-search">原版</span></div><form id="catalog-search-form" role="search" autocomplete="off">
+  <input id="catalog-search" name="q" type="search" placeholder="输入关键词">
+  <button id="catalog-search-submit" data-wow-demo-icon="Search" title="搜索" type="submit" aria-label="搜索"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m10.5 10.5 3.5 3.5" stroke="currentColor" stroke-width="1.5"/></svg></button>
+</form><output id="catalog-search-result" aria-live="polite"></output>
+</div>
+<div class="catalog-item"><div class="catalog-heading"><label for="catalog-tel">电话</label> <code>input:tel</code><span class="catalog-status" data-catalog-status="catalog-tel">原版</span></div><input id="catalog-tel" type="tel" placeholder='010-12345678'>
+</div>
+<div class="catalog-item"><div class="catalog-heading"><label for="catalog-url">网址</label> <code>input:url</code><span class="catalog-status" data-catalog-status="catalog-url">原版</span></div><input id="catalog-url" type="url" placeholder='https://example.com'>
+</div>
+<div class="catalog-item"><div class="catalog-heading"><label for="catalog-email">电子邮箱</label> <code>input:email</code><span class="catalog-status" data-catalog-status="catalog-email">原版</span></div><input id="catalog-email" type="email" placeholder='name@example.com'>
+</div>
+<div class="catalog-item"><div class="catalog-heading"><label for="catalog-password">密码</label> <code>input:password</code><span class="catalog-status" data-catalog-status="catalog-password">原版</span></div><input id="catalog-password" type="password" placeholder='测试字段，请勿填真实密码' autocomplete='new-password'>
+</div>
+<div class="catalog-item"><div class="catalog-heading"><label for="catalog-date">日期</label> <code>input:date</code><span class="catalog-status" data-catalog-status="catalog-date">原版</span></div><input id="catalog-date" type="date" value='2026-12-14'>
+</div>
+<div class="catalog-item"><div class="catalog-heading"><label for="catalog-month">月份</label> <code>input:month</code><span class="catalog-status" data-catalog-status="catalog-month">原版</span></div><input id="catalog-month" type="month" value='2026-12'>
+</div>
+<div class="catalog-item"><div class="catalog-heading"><label for="catalog-week">周</label> <code>input:week</code><span class="catalog-status" data-catalog-status="catalog-week">原版</span></div><input id="catalog-week" type="week" value='2026-W51'>
+</div>
+<div class="catalog-item"><div class="catalog-heading"><label for="catalog-time">时间</label> <code>input:time</code><span class="catalog-status" data-catalog-status="catalog-time">原版</span></div><input id="catalog-time" type="time" value='15:30'>
+</div>
+<div class="catalog-item"><div class="catalog-heading"><label for="catalog-datetime-local">日期和时间</label> <code>input:datetime-local</code><span class="catalog-status" data-catalog-status="catalog-datetime-local">原版</span></div><input id="catalog-datetime-local" type="datetime-local" value='2026-12-14T15:30'>
+</div>
+<div class="catalog-item"><div class="catalog-heading"><label for="catalog-number">数字</label> <code>input:number</code><span class="catalog-status" data-catalog-status="catalog-number">原版</span></div><input id="catalog-number" type="number" value='2' min='0' max='10'>
+</div>
+<div class="catalog-item"><div class="catalog-heading"><label for="catalog-range">范围</label> <code>input:range</code><span class="catalog-status" data-catalog-status="catalog-range">原版</span></div><input id="catalog-range" type="range" value='35' min='0' max='100'>
+</div>
+<div class="catalog-item"><div class="catalog-heading"><label for="catalog-color">颜色</label> <code>input:color</code><span class="catalog-status" data-catalog-status="catalog-color">原版</span></div><input id="catalog-color" type="color" value='#0078d4'>
+</div>
+<div class="catalog-item"><div class="catalog-heading"><label for="catalog-checkbox">复选框</label> <code>input:checkbox</code><span class="catalog-status" data-catalog-status="catalog-checkbox">原版</span></div><input id="catalog-checkbox" type="checkbox" checked>
+</div>
+<div class="catalog-item"><div class="catalog-heading"><label for="catalog-radio">单选按钮</label> <code>input:radio</code><span class="catalog-status" data-catalog-status="catalog-radio">原版</span></div><input id="catalog-radio" type="radio" checked name='native-radio'>
+<label class="catalog-option"><input id="catalog-radio-alternate" type="radio" name="native-radio"><span>另一项</span></label></div>
+<div class="catalog-item"><div class="catalog-heading"><label for="catalog-file">文件选择</label> <code>input:file</code><span class="catalog-status" data-catalog-status="catalog-file">原版</span></div><input id="catalog-file" type="file" multiple>
+<small>只打开本机选取器，不上传文件。</small></div>
+<div class="catalog-item"><div class="catalog-heading"><label for="catalog-button">按钮</label> <code>input:button</code><span class="catalog-status" data-catalog-status="catalog-button">原版</span></div><input id="catalog-button" type="button" value='试一下'>
+</div></div>
+  </div>
+  <form id="catalog-form-actions">
+    <div class="catalog-grid"><div class="catalog-item"><div class="catalog-heading"><label for="catalog-submit">提交</label> <code>input:submit</code><span class="catalog-status" data-catalog-status="catalog-submit">原版</span></div><input id="catalog-submit" type="submit" value='提交测试' aria-label='提交测试'>
+</div>
+<div class="catalog-item"><div class="catalog-heading"><label for="catalog-image">图片提交</label> <code>input:image</code><span class="catalog-status" data-catalog-status="catalog-image">原版</span></div><input id="catalog-image" type="image" alt='图片提交' width='36' height='28' src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 36 28%22%3E%3Crect width=%2236%22 height=%2228%22 rx=%224%22 fill=%22%230078d4%22/%3E%3Cpath d=%22m14 8 8 6-8 6%22 fill=%22none%22 stroke=%22white%22 stroke-width=%222%22/%3E%3C/svg%3E'>
+</div>
+<div class="catalog-item"><div class="catalog-heading"><label for="catalog-reset">重置</label> <code>input:reset</code><span class="catalog-status" data-catalog-status="catalog-reset">原版</span></div><input id="catalog-reset" type="reset" value='恢复测试字段'>
+</div>
+<div class="catalog-item"><div class="catalog-heading"><label for="catalog-hidden">隐藏字段</label> <code>input:hidden</code><span class="catalog-status" data-catalog-status="catalog-hidden">原版</span></div><input id="catalog-hidden" type="hidden" value='demo-hidden' name='sample-token'>
+<small>隐藏字段不会显示在页面上，但会随此处测试表单提交。</small></div>
+    <div class="catalog-item"><label for="catalog-reset-value">提交与重置测试字段</label><input id="catalog-reset-value" name="message" value="示例内容"></div></div>
+    <output id="catalog-action-result" aria-live="polite">等待提交或重置。</output>
+  </form>
+  <p class="catalog-note">参考：<a href="https://html.spec.whatwg.org/multipage/input.html#attr-input-type" target="_blank" rel="noopener">HTML 输入类型</a>、<a href="https://html.spec.whatwg.org/multipage/interactive-elements.html" target="_blank" rel="noopener">HTML 交互元素</a></p>
+  <h3>组合控件、弹层与媒体</h3>
+  <div class="catalog-grid">
+<div class="catalog-item"><div class="catalog-heading"><span>超链接</span> <code>a[href]</code><span class="catalog-status" data-catalog-status="catalog-page-link">原版</span></div>
+<a href="#catalog-title" id="catalog-page-link">回到目录顶部</a></div>
+<div class="catalog-item"><div class="catalog-heading"><span>开关</span> <code>input[role=switch]</code><span class="catalog-status" data-catalog-status="catalog-switch">原版</span></div>
+<label class="catalog-option"><input id="catalog-switch" type="checkbox" role="switch"><span>测试开关</span></label></div>
+<div class="catalog-item"><div class="catalog-heading"><span>滚动容器</span> <code>overflow: auto</code><span class="catalog-status" data-catalog-status="catalog-scroll">原版</span></div>
+<div id="catalog-scroll" tabindex="0" aria-label="滚动示例"><div>向下滚动：这是区域开头。<br>中间内容。<br>鼠标滚轮、触摸和键盘均可操作。<br>另一个段落。<br>这是区域结尾。</div></div></div>
+<div class="catalog-item"><div class="catalog-heading"><span>拆分按钮</span> <code>button + menu</code><span class="catalog-status" data-catalog-status="catalog-split">原版</span></div>
+<div id="catalog-split" role="group" aria-label="示例报告">
+  <button id="catalog-split-main" type="button">运行报告</button><button id="catalog-split-arrow" type="button" aria-label="更多报告操作" aria-haspopup="menu" aria-expanded="false" aria-controls="catalog-split-menu">▾</button>
+  <div id="catalog-split-menu" role="menu" hidden><button type="button" role="menuitem" id="catalog-split-preview">预览报告</button>
+<button type="button" role="menuitemcheckbox" id="catalog-split-summary" aria-checked="false">显示摘要</button>
+<hr role="separator">
+<div role="group" aria-label="报告密度">
+  <button type="button" role="menuitemradio" id="catalog-split-compact" aria-checked="true">精简</button>
+  <button type="button" role="menuitemradio" id="catalog-split-detailed" aria-checked="false">详细</button>
+</div></div>
+</div><output id="catalog-split-result" aria-live="polite"></output></div>
+<div class="catalog-item"><div class="catalog-heading"><label for="catalog-select">分组单选</label> <code>select + optgroup</code><span class="catalog-status" data-catalog-status="catalog-select">原版</span></div><select id="catalog-select"><optgroup label="第一组"><option>选项 A</option><option disabled>禁用选项</option></optgroup><optgroup label="第二组"><option>选项 B</option></optgroup></select></div>
+<div class="catalog-item"><div class="catalog-heading"><label for="catalog-multi">多选下拉列表</label> <code>select[multiple]</code><span class="catalog-status" data-catalog-status="catalog-multi">原版</span></div><select id="catalog-multi" multiple size="3"><option selected>列表 A</option><option>列表 B</option><option>列表 C</option></select></div>
+<div class="catalog-item"><div class="catalog-heading"><label for="catalog-listbox">常驻单选列表</label> <code>select[size]</code><span class="catalog-status" data-catalog-status="catalog-listbox">原版</span></div><select id="catalog-listbox" size="3"><option selected>列表 A</option><option>列表 B</option><option>列表 C</option></select></div>
+<div class="catalog-item"><div class="catalog-heading"><label for="catalog-datalist">浏览器输入建议</label> <code>input[list] + datalist</code><span class="catalog-status" data-catalog-status="catalog-datalist">原版</span></div><input id="catalog-datalist" list="catalog-suggestions" placeholder="输入以筛选"><datalist id="catalog-suggestions"><option value="WinUI"><option value="HTML"><option value="Edge"></datalist></div>
+<div class="catalog-item"><div class="catalog-heading"><label for="catalog-disabled">禁用与只读</label> <code>disabled / readonly</code><span class="catalog-status" data-catalog-status="catalog-disabled">原版</span></div><input id="catalog-disabled" disabled value="不可编辑"><input aria-label="只读示例" readonly value="可以选中，但不能编辑"></div>
+<div class="catalog-item"><div class="catalog-heading"><label for="catalog-indeterminate">混合复选框</label> <code>input.indeterminate</code><span class="catalog-status" data-catalog-status="catalog-indeterminate">原版</span></div><label class="catalog-option"><input id="catalog-indeterminate" type="checkbox">部分选中</label></div>
+<div class="catalog-item"><div class="catalog-heading"><label for="catalog-textarea">多行文本</label> <code>textarea</code><span class="catalog-status" data-catalog-status="catalog-textarea">原版</span></div><textarea id="catalog-textarea" rows="3" placeholder="输入多行文字"></textarea></div>
+<div class="catalog-item"><div class="catalog-heading"><label for="catalog-progress-busy">不定进度</label> <code>progress（未指定 value）</code><span class="catalog-status" data-catalog-status="catalog-progress-busy">原版</span></div><progress id="catalog-progress-busy" aria-label="不定进度"></progress></div>
+<div class="catalog-item"><div class="catalog-heading"><label for="catalog-meter">三段计量</label> <code>meter</code><span class="catalog-status" data-catalog-status="catalog-meter">原版</span></div><meter id="catalog-meter" value="85" min="0" max="100" low="30" high="75" optimum="95" aria-label="最佳范围的计量值">85</meter></div>
+<div class="catalog-item"><div class="catalog-heading"><label for="catalog-details">折叠内容</label> <code>details + summary</code><span class="catalog-status" data-catalog-status="catalog-details">原版</span></div><details id="catalog-details"><summary>打开折叠内容</summary><p>这是原生展开的内容。</p></details></div>
+<div class="catalog-item"><div class="catalog-heading"><label for="catalog-dialog">模态对话框</label> <code>dialog</code><span class="catalog-status" data-catalog-status="catalog-dialog">原版</span></div><button id="catalog-dialog-open" type="button" aria-haspopup="dialog" aria-controls="catalog-dialog">打开对话框</button><dialog id="catalog-dialog" aria-labelledby="catalog-dialog-title"><p id="catalog-dialog-title">浏览器原生对话框</p><form method="dialog"><button value="cancel">关闭</button></form></dialog></div>
+<div class="catalog-item"><div class="catalog-heading"><label for="catalog-popover">弹出浮层</label> <code>popover</code><span class="catalog-status" data-catalog-status="catalog-popover">原版</span></div><button id="catalog-popover-open" type="button" popovertarget="catalog-popover">打开浮层</button><div id="catalog-popover" popover>这是浏览器原生的弹出内容。 <button type="button" popovertarget="catalog-popover" popovertargetaction="hide">关闭</button></div></div>
+<div class="catalog-item"><div class="catalog-heading"><label for="catalog-editor">可编辑内容</label> <code>contenteditable</code><span class="catalog-status" data-catalog-status="catalog-editor">原版</span></div><div id="catalog-editor" contenteditable="true" role="textbox" aria-label="可编辑内容" tabindex="0">可以在这里直接编辑原生 HTML 内容。</div></div>
+<div class="catalog-item"><div class="catalog-heading"><label for="catalog-audio">音频播放</label> <code>audio[controls]</code><span class="catalog-status" data-catalog-status="catalog-audio">原版</span></div><audio id="catalog-audio" controls preload="metadata" aria-label="原生音频播放器"></audio></div>
+<div class="catalog-item"><div class="catalog-heading"><label for="catalog-video">视频播放</label> <code>video[controls]</code><span class="catalog-status" data-catalog-status="catalog-video">原版</span></div><video id="catalog-video" controls muted playsinline preload="metadata" width="240" height="135" aria-label="原生视频播放器"></video></div>
+<div class="catalog-item"><div class="catalog-heading"><label for="catalog-output">计算输出</label> <code>output</code><span class="catalog-status" data-catalog-status="catalog-output">原版</span></div><output id="catalog-output" aria-live="polite">此处显示下方计算结果。</output><div class="catalog-inline"><input id="catalog-add-left" type="number" value="2" aria-label="加数一"><span>+</span><input id="catalog-add-right" type="number" value="3" aria-label="加数二"></div></div></div>
+</section>
 </main>
 <script src="demo.js"></script><script src="extension.js"></script></body></html>

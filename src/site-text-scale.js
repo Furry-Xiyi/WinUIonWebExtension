@@ -1,11 +1,10 @@
 // Keep the native CSS pixel grid while allowing supported browsers to scale text.
-export function supportsSiteTextScale(owner = window) {
-  const { hostname } = owner.location
-  const target = hostname === 'github.com' || hostname === 'bing.com' || hostname.endsWith('.bing.com')
+export function supportsSiteTextScale(owner = window, ownExtensionPage = false) {
+  const { protocol } = owner.location
   const browser = owner.navigator
   const platform = browser.userAgentData?.platform ?? browser.platform
   const version = Number(browser.userAgent.match(/(?:Chrome|Edg)\/(\d+)/)?.[1] ?? 0)
-  return target && /^win/i.test(platform) && version >= 147
+  return (/^https?:$/.test(protocol) || (ownExtensionPage && protocol==='chrome-extension:')) && /^win/i.test(platform) && version >= 147
 }
 
 export function createSiteTextScale(doc = document) {
@@ -47,6 +46,6 @@ export function createSiteTextScale(doc = document) {
       reconcile()
     },
     get active() { return !!owned?.isConnected },
-    get siteManaged() { return [...doc.head.querySelectorAll(selector)].some(node => node !== owned) },
+    get siteManaged() { return [...(doc.head?.querySelectorAll(selector) ?? [])].some(node => node !== owned) },
   }
 }

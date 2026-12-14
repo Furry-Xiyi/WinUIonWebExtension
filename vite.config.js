@@ -28,7 +28,23 @@ const wowExtensionTarget = event => {
           return node;
         };
         `
-        return bridge + code.replace(listener, '$1.getRootNode().$2(au, e, !0)')
+        // Only opted-in site subitems ask their owning web menu to open/close.
+        // Fail closed on dependency layout changes; other WinUI subitems are unmodified.
+        const submenuOpen = /(\w+\.value && \w+ && \w+\.value && \(\w+\(\), \w+\?\.CloseSiblings\(\w+\), )await (\w+)\.value\?\.ShowAt\((\w+)\.value, \{\s*Placement: "Right",\s*AllowFocusOnInteraction: \w+\s*\}\)\);/
+        const submenuOwner = /(Options: \(\) => )(\w+\?\.Options\(\) \?\? \{\}),(\s*Raise: \((\w+)\) => \{\s*\4 === "Opened" && \(\w+\.value = !0\), \(\4 === "Closing" \|\| \4 === "Closed"\) && \(\w+\.value = !1\);)/
+        if ([...code.matchAll(new RegExp(submenuOpen,'g'))].length!==1 || [...code.matchAll(new RegExp(submenuOwner,'g'))].length!==1) throw new Error('Review the pinned MenuFlyoutSubItem bridge')
+        code=code.replace(submenuOpen, (_all, start, flyout, anchor)=> {
+          const tail=_all.slice(start.length)
+          return start+'r.onWowSubmenuOpening?.(() => '+flyout+'.value?.Hide(false), '+anchor+'.value) !== false && '+tail
+        }).replace(submenuOwner, (_all, start, base, raise, event) =>
+          start+'({...('+base+'), ...(r.wowSubmenuStyle ? {PresenterStyle:r.wowSubmenuStyle()} : {})}),'+raise+
+            ' if ('+event+' === "Closing") r.onWowSubmenuClosing?.();')
+
+        // Popup targets can live in our Shadow DOM. The package's document theme
+        // observer cannot see their scope change, so prefer our reactive theme.
+        const popupTheme = /\b(\w+) \? (\w+) \?\? (\w+)\.value : \3\.value \?\? \2\b/g
+        if ([...code.matchAll(popupTheme)].length !== 1) throw new Error('Review the pinned WinUI popup theme resolver')
+        return bridge + code.replace(popupTheme, '$2 ?? $3.value').replace(listener, '$1.getRootNode().$2(au, e, !0)')
           .replace(/\bdocument\.activeElement\b/g, 'wowExtensionFocus()')
           .replace(/\bdocument\.body\.appendChild\(/g, '(wowExtensionOverlay()?.firstElementChild ?? document.body).appendChild(')
           .replace(/\bdocument\.querySelectorAll\(/g, 'wowExtensionQueryAll(')
@@ -47,6 +63,15 @@ const wowExtensionTarget = event => {
     target: 'chrome109',
     assetsInlineLimit: 20000,
     lib: { entry: 'src/extension.js', name: 'WoWControlReplacer', formats: ['iife'], fileName: () => 'extension.js' },
-    rolldownOptions: { output: { codeSplitting: false } },
+    rolldownOptions: {
+      output: {
+        codeSplitting: false,
+        // Stop before the bundle initializes in third-party or sandboxed frames.
+        banner: `(()=>{if(window!==window.top){try{if(window.parent!==window.top||
+          window.parent.location.origin!==location.origin||!window.parent.document.body||
+          !window.frameElement?.matches('iframe:not([sandbox])'))return}catch{return}}`,
+        footer: '})();',
+      },
+    },
   },
 })

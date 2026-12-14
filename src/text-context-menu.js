@@ -4,6 +4,14 @@ import { MenuFlyoutItem } from 'winuionweb/runtime'
 
 const editors='textarea,input:not([type]),input[type=text],input[type=search],input[type=tel],input[type=url]'
 const privateFields='input[type=password],input[autocomplete*="password"],input[autocomplete^="cc-"],input[autocomplete="one-time-code"]'
+const editorsWithHistory=new WeakMap()
+export function bindWinUITextHistory(control) {
+  const field=control?.Element
+  if (field instanceof HTMLElement && typeof control.Undo==='function') editorsWithHistory.set(field,control)
+}
+function nativeCan(command) {
+  try { return document.queryCommandEnabled(command) } catch { return false }
+}
 const glyphs={cut:'\uE8C6',copy:'\uE8C8',paste:'\uE77F',undo:'\uE7A7',redo:'\uE7A6',selectAll:'\uE8B3'}
 
 function fieldOf(event) {
@@ -41,9 +49,20 @@ function apply(snapshot,value,inputType) {
 export function createTextContextMenu() {
   const flyout=shallowRef(null)
   const items=shallowRef([])
-  let request=0,active=null,selection=null,activation=null
+  let request=0,active=null,selection=null,activation=null,browserHistoryOwner=null
   const remember=event=>{activation=event}
+  function onInput(event) {
+    if (!event.isTrusted) return
+    const field=fieldOf(event)
+    browserHistoryOwner=field&&!editorsWithHistory.has(field)?field:null
+  }
+  function canHistory(field,command) {
+    const api=editorsWithHistory.get(field)
+    if (api) return command==='undo'?api.CanUndo:api.CanRedo
+    return browserHistoryOwner===field&&nativeCan(command)
+  }
   function reset() {
+    browserHistoryOwner=null
     ++request
     active=null
     selection=null
@@ -76,7 +95,10 @@ export function createTextContextMenu() {
     const commands=[]
     if(editable && selected)commands.push('cut')
     if(selected)commands.push('copy')
-    if(editable)commands.push('paste','undo','redo')
+    if (editable) {
+      commands.push('paste')
+      for (const command of ['undo','redo']) if (canHistory(field,command)) commands.push(command)
+    }
     if(field.value)commands.push('selectAll')
     items.value=commands.map(command=>({command,text:t('text.'+(command==='selectAll'?'select-all':command))}))
     const rect=field.getBoundingClientRect()
@@ -85,12 +107,28 @@ export function createTextContextMenu() {
     // The menu lives in a shadow root, but the original editor remains the focus target.
     nextTick(()=>{if(id===request && field.isConnected && items.value.length) void flyout.value?.ShowAt(field,{ContextPoint:point})})
   }
+  function onKeyDown(event) {
+    if (!active || !flyout.value?.IsOpen || !event.isTrusted || event.altKey || event.ctrlKey ||
+        !['ArrowDown','ArrowUp'].includes(event.key) || fieldOf(event)!==active.field) return
+    const entries=Array.from(flyout.value.Items).filter(item=>item.IsEnabled!==false)
+    const item=event.key==='ArrowUp'?entries.at(-1):entries[0]
+    if (!item) return
+    event.preventDefault()
+    event.stopPropagation()
+    item.Focus()
+  }
   async function run(command) {
     const snapshot=active
     if (!snapshot || !restore(snapshot))return
     const selected=snapshot.value.slice(snapshot.start,snapshot.end)
     if (command==='selectAll') {snapshot.field.select();return}
-    if (command==='undo'||command==='redo') {if(!snapshot.field.readOnly)exec(command);return}
+    if (command==='undo'||command==='redo') {
+      if (snapshot.field.readOnly || !canHistory(snapshot.field,command)) return
+      const api=editorsWithHistory.get(snapshot.field)
+      if (api) command==='undo'?api.Undo():api.Redo()
+      else exec(command)
+      return
+    }
     if (command==='copy'||command==='cut') {
       if(!selected || (command==='cut' && snapshot.field.readOnly))return
       if (exec(command))return
@@ -106,7 +144,7 @@ export function createTextContextMenu() {
     }
   }
   function render() {
-    return h(MenuFlyout,{ref:flyout},{default:()=>items.value.map(({command,text})=>h(MenuFlyoutItem,{
+    return h(MenuFlyout,{ref:flyout,AllowFocusOnInteraction:false},{default:()=>items.value.map(({command,text})=>h(MenuFlyoutItem,{
       // MenuFlyoutItem treats a string as a Symbol enum name. The Glyph
       // object selects its FontIcon path and uses the package's Fluent font.
       key:command,Text:text,Icon:{Glyph:glyphs[command]},onClick(sender){
@@ -116,5 +154,5 @@ export function createTextContextMenu() {
       },
     }))})
   }
-  return {show,onPointerDown,remember,reset,render}
+  return {show,onPointerDown,onInput,onKeyDown,remember,reset,render}
 }

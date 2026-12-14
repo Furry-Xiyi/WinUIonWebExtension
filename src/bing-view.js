@@ -1,3 +1,4 @@
+import {bindWinUITextHistory} from './text-context-menu.js'
 
 import { h, ref, shallowRef } from 'vue'
 import { Border, Button, FontIcon, HyperlinkButton, Image, InfoBar, ScrollViewer, StackPanel, TextBlock, TextBox } from 'winuionweb'
@@ -121,7 +122,7 @@ export function createBingView({ zh, theme }) {
       }, 'aria-current':path===route?'page':undefined,
     })))
     const controls = stack('wow-bing-search-controls',[
-      h(TextBox,{class:'wow-bing-query',Text:query.value,'onUpdate:Text':v=>{query.value=v},
+      h(TextBox,{ref:bindWinUITextHistory,class:'wow-bing-query',Text:query.value,'onUpdate:Text':v=>{query.value=v},
         PlaceholderText:t('搜索网页','Search the web'),InputScope:'Search',AutomationProperties:{Name:t('搜索','Search')},
         'aria-label':t('搜索','Search'),onKeydown:e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();submit()}}}),
       h(Button,{Style:'AccentButtonStyle', ToolTip:t('搜索','Search'), 'aria-label':t('搜索','Search'),onClick:()=>submit()},

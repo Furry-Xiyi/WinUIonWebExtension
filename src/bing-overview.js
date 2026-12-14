@@ -1,3 +1,4 @@
+import {bindWinUITextHistory} from './text-context-menu.js'
 import { defineComponent, h, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 import { Border, Button, FontIcon, Grid, HyperlinkButton, PersonPicture, StackPanel, TextBlock, TextBox, ThemeShadow } from 'winuionweb'
 import { CopyIndicator } from './bing-summary.js'
@@ -164,7 +165,7 @@ export function renderBingOverview({kind,el,inComposer},common) {
     const read = () => 'value' in el ? el.value : el.innerText
     const placeholder = el.getAttribute('placeholder') || el.getAttribute('data-placeholder') ||
       el.getAttribute('aria-placeholder') || ''
-    const field=h(TextBox,{
+    const field=h(TextBox,{ref:bindWinUITextHistory,
       ...common, Text:read()||'', PlaceholderText:placeholder,
       'aria-label':el.getAttribute('aria-label') || placeholder || common['aria-label'],
       AcceptsReturn:el instanceof HTMLTextAreaElement || el.isContentEditable,

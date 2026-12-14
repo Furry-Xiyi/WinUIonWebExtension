@@ -1,3 +1,4 @@
+import {bindWinUITextHistory} from './text-context-menu.js'
 import { h, shallowRef } from 'vue'
 import { TextBox } from 'winuionweb'
 
@@ -97,7 +98,7 @@ export function createGithubQuery({makeScope}){
     if(next.length!==current.value.length||next.some((e,i)=>e!==current.value[i]))current.value=next
   }
   function render(Teleport){
-    return current.value.map(e=>h(Teleport,{key:e.host,to:e.mount},[h(TextBox,{
+    return current.value.map(e=>h(Teleport,{key:e.host,to:e.mount},[h(TextBox,{ref:bindWinUITextHistory,
       Width:'100%',Height:'100%',MinHeight:0,Padding:0,IsReadOnly:true,IsTabStop:false,
       ref:api=>{if(api&&e.host.isConnected&&!e.frame.hasAttribute(SOURCE)){
         e.frame.setAttribute(SOURCE,e.kind)
