@@ -4,7 +4,10 @@ body {
   color-scheme: light dark;
   background: Canvas;
   color: CanvasText;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
+#app { margin-block-end: 16px; }
 
 #demo-catalog {
   padding-block: 18px;
@@ -49,13 +52,16 @@ body {
 }
 .catalog-status[data-coverage=replaced] { background: color-mix(in srgb, Highlight 26%, Canvas); }
 .catalog-item > :is(input,textarea,select,progress,meter,audio,video,details,[contenteditable]) { max-width: 100%; box-sizing: border-box; }
+.catalog-item { --catalog-control-min-height: 30px; }
+/* The installed WinUI Button's standard sample: 20px line + 5px/6px padding + two 1px borders. */
+#demo-catalog { --catalog-button-height: 33px; }
 .catalog-item > :is(input:not([type=checkbox],[type=radio],[type=image],[type=color],[type=button],[type=submit],[type=reset]),textarea,select,progress,meter) { width: 100%; min-width: 0; }
-.catalog-item > :is(input:not([type=checkbox],[type=radio],[type=hidden],[type=image]),select) { min-height: 30px; }
+.catalog-item > :is(input:not([type=checkbox],[type=radio],[type=hidden],[type=image]),select) { min-height: var(--catalog-control-min-height); }
 .catalog-item input[type=image] { display: inline-block; }
 .catalog-option { display: inline-flex; align-items: center; gap: 5px; }
 #catalog-editor { width: 100%; min-height: 54px; padding: 5px; overflow-wrap: anywhere; background: Field; color: FieldText; border: 1px solid GrayText; }
 .catalog-inline { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); gap: 6px; align-items: center; }
-.catalog-inline input { width: 100%; min-width: 0; box-sizing: border-box; }
+.catalog-inline input { width: 100%; min-width: 0; min-height: 34px; box-sizing: border-box; }
 .catalog-note { margin-top: 14px !important; }
 
 .catalog-item > input[type=number] { max-width: 164px; }
@@ -108,12 +114,31 @@ body {
 #catalog-split { position: relative; display: inline-flex; }
 #catalog-split-main { width: 106px; }
 #catalog-split-arrow { width: 32px; }
-#catalog-split > button { height: 34px; }
+#catalog-split > button { box-sizing: border-box; height: var(--catalog-button-height); }
 #catalog-split-menu { position: absolute; top: 100%; left: 0; min-width: 168px; padding: 4px; z-index: 2; background: Canvas; border: 1px solid CanvasText; }
 
 #catalog-details { width: min(100%, 260px); }
 
 #catalog-popover-open { min-width: 112px; min-height: 34px; white-space: nowrap; }
-#catalog-color { width: 76px; height: 30px; }
+#catalog-color { width: 76px; height: var(--catalog-button-height); }
 
 #catalog-split-menu button { display:block; width:100%; text-align:start; }
+
+/* Device layout is selected separately from control replacement. It also
+   applies while the demo is showing native content for comparison. */
+#demo-catalog[data-wow-demo-layout=mobile] .catalog-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+#demo-catalog[data-wow-demo-layout=mobile] .catalog-item {
+  align-self: stretch;
+}
+#demo-catalog[data-wow-demo-layout=mobile] .catalog-inline {
+  width: 100%;
+}
+#demo-catalog[data-wow-demo-layout=mobile] .catalog-inline > [data-wow-bridge-shell]:not([data-wow-demo-surface]) {
+  min-width: 0;
+  max-width: 100%;
+}
+#demo-catalog[data-wow-demo-layout=mobile] .catalog-note {
+  overflow-wrap: anywhere;
+}

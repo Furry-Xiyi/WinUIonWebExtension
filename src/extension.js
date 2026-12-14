@@ -1,3 +1,4 @@
+import { createDemoContent, renderDemoHeader } from './demo-content.js'
 import { createSiteTextScale, supportsSiteTextScale } from './site-text-scale.js'
 import {
   Teleport, createApp, createRenderer, h, nextTick, nodeOps, patchProp,
@@ -5,7 +6,7 @@ import {
 } from 'vue'
 import {
   AutoSuggestBox, Button, CalendarDatePicker, CheckBox, ColorPicker, ComboBox, ContentDialog, DatePicker, DropDownButton, Expander, Flyout, FontIcon, HyperlinkButton, ListBox, MediaPlayerElement, NumberBox, PasswordBox, RichEditBox, TimePicker,
-  ProgressBar, RadioButton, ScrollBar, Slider, StackPanel, TextBlock, TextBox, ToggleButton, ToggleSwitch, ToolTip,
+  ProgressBar, RadioButton, ScrollBar, Slider, StackPanel, TextBlock, TextBox, ToggleButton, ToggleSwitch, ToolTip, ToolTipService,
   createI18n, i18nKey, registerWinUIComponents,
 } from 'winuionweb'
 import { xamlThemeKey } from 'winuionweb/runtime'
@@ -79,6 +80,15 @@ const mappings = [
 ]
 const zh = (navigator.languages?.[0] || navigator.language || 'en').toLowerCase().startsWith('zh')
 const themePreference = matchMedia('(prefers-color-scheme: dark)')
+const compactWidth = matchMedia('(max-width: 760px)')
+const touchInput = matchMedia('(hover: none) and (pointer: coarse)')
+const isCompactViewport = () => compactWidth.matches || touchInput.matches
+const viewportLayout = () => isCompactViewport() ? 'mobile' : 'desktop'
+const writeViewportLayout = () => { document.documentElement.dataset.wowViewportLayout=viewportLayout() }
+function viewportChanged() {
+  writeViewportLayout()
+  queueLayout()
+}
 const theme = ref(themePreference.matches ? 'dark' : 'light')
 const requested = () => theme.value === 'dark' ? 'Dark' : 'Light'
 const className = () => 'win-theme-scope theme-' + theme.value
@@ -99,10 +109,11 @@ agentsStyles.replaceSync(packageCss)
 // motion tokens without replacing component transitions or theming the host page.
 const motionProperties=['--faster-duration','--fast-duration','--normal-duration','--fast-out-slow-in']
 const packageRootTokens=names=>names.map(name=>{
-  const value=[...agentsStyles.cssRules].find(rule=>rule.selectorText===':root' && rule.style?.getPropertyValue(name))?.style.getPropertyValue(name)
+  const value=[...agentsStyles.cssRules].find(rule=>rule.selectorText?.split(',').some(selector=>selector.trim()===':root') && rule.style?.getPropertyValue(name))?.style.getPropertyValue(name)
   return value ? name+':'+value+';' : ''
 }).join('')
 const motionTokens=packageRootTokens(motionProperties)
+const controlCornerTokens=packageRootTokens(['--ControlCornerRadius','--OverlayCornerRadius'])
 // ContentDialog's geometry lives on :root in the npm stylesheet. Copy
 // only those metrics into the two GitHub dialogs, leaving colors and the
 // command grid to the package.
@@ -110,9 +121,11 @@ const dialogTokens=packageRootTokens(['--ContentDialogBorderWidth','--OverlayCor
 const shellStyles = new CSSStyleSheet()
 shellStyles.replaceSync('.wow-bridge-scope{--winui-font-Caption-size:calc(12px * var(--wow-preferred-text-scale,1));--winui-font-Caption-line:calc(16px * var(--wow-preferred-text-scale,1));--winui-font-Body-size:calc(14px * var(--wow-preferred-text-scale,1));--winui-font-Body-line:calc(20px * var(--wow-preferred-text-scale,1));--winui-font-BodyStrong-size:var(--winui-font-Body-size);--winui-font-BodyStrong-line:var(--winui-font-Body-line)}' +
   ':host{font-family:"Segoe UI",system-ui,sans-serif;box-sizing:border-box}' +
-  '.wow-bridge-scope{display:block;box-sizing:border-box;'+fallbackTheme()+motionTokens+'}' +
+  '.wow-bridge-scope .win-textbox-delete-glyph{font-family:"WinUIOnWeb Fluent Icons"}' +
+  '.wow-bridge-scope{display:block;box-sizing:border-box;'+fallbackTheme()+motionTokens+controlCornerTokens+dialogTokens+'}' +
   '@media(prefers-reduced-motion:reduce){.wow-bridge-scope{--faster-duration:0s;--fast-duration:0s;--normal-duration:0s}}' +
   '.wow-bridge-scope>:is(.win-textbox,.win-combo-box,.win-number-box,.win-slider-root,.win-calendar-date-picker,.win-progress-bar){width:100%;min-width:0;max-width:100%}' +
+  '.wow-bridge-scope .win-calendar-date-picker .picker-background{border-radius:var(--picker-corner-radius)!important}' +
   '.wow-action-panel{padding:16px;box-sizing:border-box;background:var(--SolidBackgroundFillColorBaseBrush,Canvas);color:var(--TextFillColorPrimaryBrush,CanvasText)}' +
   '.wow-action-panel :is(.win-text-block,.win-switch-label){font-size:var(--winui-font-Body-size,14px)!important;line-height:var(--winui-font-Body-line,20px)!important}'+
   '.wow-action-panel .wow-panel-title{font-size:calc(22px * var(--wow-preferred-text-scale,1))!important;line-height:1.25!important}'+
@@ -120,13 +133,9 @@ shellStyles.replaceSync('.wow-bridge-scope{--winui-font-Caption-size:calc(12px *
   ':host([data-wow-bing-link=result]) .win-hyperlink-content-presenter{padding:0!important;min-height:0!important;justify-content:start}' +
   ':host([data-wow-bing-link=result]) .win-button-default-text{line-height:var(--wow-native-line-height)!important;white-space:normal;overflow-wrap:anywhere;text-align:left}' +
   ':host([data-wow-bing-link=result][data-wow-bridge-sized]) .wow-bridge-scope>.win-hyperlink-button{width:auto!important;height:auto!important;font-size:var(--wow-native-font-size)!important;vertical-align:top}' +
-  ':host([data-wow-github-search-dialog=search]) .content-dialog,.content-dialog:has(.wow-github-cookie-body,.wow-demo-dialog-content){'+dialogTokens+'}' +
-  '.content-dialog:has(.wow-demo-dialog-content){border-width:var(--ContentDialogBorderWidth,1px);border-radius:var(--OverlayCornerRadius,8px);overflow:hidden}'+
-  '.content-dialog:has(.wow-demo-dialog-content) :is(.content-dialog-content-grid,.content-dialog-command-space){padding:var(--ContentDialogPadding,24px)!important}'+
-  '.content-dialog:has(.wow-demo-dialog-content) .content-dialog-content-grid{min-height:0}'+
+  ':host([data-wow-github-search-dialog=search]) .content-dialog,.content-dialog:has(.wow-github-cookie-body){'+dialogTokens+'}' +
   '.wow-bridge-scope:has(.content-dialog-container,.date-time-picker-overlay) .wow-page-scroll-adapter{visibility:hidden!important;pointer-events:none!important}'+
     ':host([data-wow-own-query]) .win-auto-suggest-box{display:flex;vertical-align:top}' +
-  ':host([data-wow-site-kind=demo-popover]) .win-dropdown-button{width:100%!important;height:100%!important;min-width:0}'+
   ':host([data-wow-site-kind=demo-popover]) .win-dropdown-content-presenter{white-space:nowrap;overflow:visible}'+
   ':host([data-wow-site-kind=demo-media]) :is(.win-media-player-element:not(:fullscreen),.win-media-player-surface,.win-media-transport-panel){border-radius:var(--OverlayCornerRadius,8px)!important}'+
   ':host([data-wow-site-kind=demo-media]) .win-media-player-element:fullscreen .win-media-player-surface{border-radius:0!important}'+
@@ -138,6 +147,11 @@ shellStyles.replaceSync('.wow-bridge-scope{--winui-font-Caption-size:calc(12px *
   siteShadowCss + siteFieldRootShadowCss + siteMenuTriggerShadowCss + dashboardMenuShadowCss + dashboardTitleShadowCss + dashboardSplitShadowCss + githubRailShadowCss + githubFooterShadowCss + githubCookieDialogShadowCss + githubNavShadowCss + githubTreeShadowCss + githubFileShadowCss + githubToolbarShadowCss + learnShadowCss + siteHeaderShadowCss + githubSearchShadowCss + githubInfoShadowCss + githubLanguagesShadowCss + githubQueryShadowCss + githubAvatarShadowCss + githubGlobalShadowCss + bingSearchActionShadowCss + bingScopeShadowCss + bingSurfaceShadowCss + newsShadowCss + bingRelatedShadowCss + bingPaaShadowCss + inlineNewsShadowCss + readMoreShadowCss + bingFooterShadowCss + bingSummaryShadowCss + summaryCopyShadowCss + bingOverviewShadowCss +
   '.wow-demo-tooltip-content{display:inline-flex;align-items:center;gap:6px}.wow-tooltip-rich{min-width:0;overflow-wrap:anywhere}.wow-tooltip-rich p{margin:0}.wow-tooltip-rich ul,.wow-tooltip-rich ol{margin:0;padding-inline-start:1.4em}'+
   '.wow-demo-datetime{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px;width:100%;height:100%}'+
+  '.wow-demo-header-grid :is(.wow-demo-header-intro,.wow-demo-header-actions){min-width:0}'+
+  ':host([data-wow-demo-ui-mobile]) .wow-demo-header-grid{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto!important}'+
+  ':host([data-wow-demo-ui-mobile]) .wow-demo-header-grid .wow-demo-header-actions{grid-column:1!important;grid-row:2!important}'+
+  ':host([data-wow-demo-stacked-date]) .wow-demo-datetime{grid-template-columns:minmax(0,1fr);height:auto;gap:6px}'+
+  ':host([data-wow-demo-stacked-date]) :is(.win-calendar-date-picker,.win-time-picker){width:100%;min-width:0;max-width:100%}'+
   ':host([data-wow-site-kind=listbox]) .win-list-box-item{padding:2px 8px;line-height:18px}'+
   ':host([data-wow-site-kind=listbox]) .win-list-box{width:100%!important;height:100%!important}'+
   ':host([data-wow-site-kind=suggestions]) .win-auto-suggest-box{width:100%!important;height:100%!important}'+
@@ -411,6 +425,8 @@ function makeScope(tag = 'span', shadowOptions) {
   return { host, shadow, mount }
 }
 
+const demoContent = createDemoContent(makeScope, entry => { entry.mount.className = 'wow-bridge-scope ' + className() })
+
 const fontFaces = new Set()
 function installFonts() {
   if (fontFaces.size) return
@@ -420,7 +436,7 @@ function installFonts() {
     const family = rule.style.getPropertyValue('font-family').trim().replace(/^["']|["']$/g, '')
     if (!source || !family) continue
     try {
-      const font = new FontFace(family, Uint8Array.from(atob(source[1]), char => char.charCodeAt(0)))
+      const font = new FontFace(family, Uint8Array.from(atob(source[1]), char => char.charCodeAt(0)), {display:'block'})
       document.fonts.add(font)
       fontFaces.add(font)
       void font.load().catch(() => {})
@@ -447,7 +463,9 @@ function scrollSignal() {
 function scanScrollAreas() {
   const scrolling = document.scrollingElement
   const next = new Set()
-  if (scrolling) next.add(scrolling)
+  // On touch devices the system owns page-edge pulling and scroll indicators.
+  // WinUI still replaces scrollbars inside content panels.
+  if (scrolling && !touchInput.matches) next.add(scrolling)
   const nodes = document.querySelectorAll('main,section,article,aside,nav,div,ul,ol,pre')
   for (let i = 0; i < nodes.length && i < 2200 && next.size < 15; i++) {
     const el = nodes[i]
@@ -993,6 +1011,7 @@ function colorChanged() {
     if(record.host.hasAttribute('data-wow-github-sidebar-token'))markIssueToken(record)
   }
   siteFieldRoots.refreshTheme()
+  demoContent.refreshTheme()
   if (overlay) overlay.mount.className = 'wow-bridge-scope ' + className()
   syncBingPage()
   syncBingSearch()
@@ -1376,7 +1395,7 @@ function render(record) {
       h(ContentDialog,{ref:api=>{record.demoDialog=api},Title:zh?'示例对话框':'Sample dialog',
         CloseButtonText:zh?'关闭':'Close',DefaultButton:'Close',onClosed:()=>focusProxy(record)
       },{default:()=>h(TextBlock,{class:'wow-demo-dialog-content',
-        Text:document.querySelector('#catalog-dialog-title')?.textContent,TextWrapping:'Wrap'})})
+        Text:zh?'这是控件库的 ContentDialog。':'This is the library’s ContentDialog.',TextWrapping:'Wrap'})})
     ]
     case 'demo-popover': return h(DropDownButton,{
       ...common,Content:trimText(el.textContent),
@@ -1406,7 +1425,7 @@ function render(record) {
       'onUpdate:Password':value=>write(record,value)
     })
     case 'demo-file': return h(Button,{
-      ...common,Padding:0,Content:el.files?.length?String(el.files.length)+(zh?' 个文件':' file(s)'):(zh?'选择文件':'Choose files'),
+      ...common,Content:el.files?.length?String(el.files.length)+(zh?' 个文件':' file(s)'):(zh?'选择文件':'Choose files'),
       onClick:()=>el.click()
     })
     case 'demo-image': return h(Button,{
@@ -1563,6 +1582,16 @@ function applyLayout(record, layout) {
   style.maxWidth = '100%'
   style.width = layout.width + 'px'
   style.height = record.kind === 'related' ? 'auto' : layout.height + 'px'
+  // Only the extension's own catalog samples demonstrate WinUI's intrinsic
+  // button geometry. Keep the measured HTML slot when adapting other sites.
+  if (ownedDemo() && ['button','demo-dialog','demo-popover','demo-file'].includes(record.kind)) {
+    record.host.dataset.wowDemoNativeButton = record.kind
+    record.host.removeAttribute('data-wow-bridge-sized')
+    style.display = 'inline-block'
+    style.width = 'fit-content'
+    style.height = 'auto'
+    return
+  }
   if (bingPageKind() && record.kind === 'link' && record.el.matches('.b_algo h2 > a')) {
     style.display = 'block'
     style.width = 'fit-content'
@@ -1610,6 +1639,15 @@ function applyLayout(record, layout) {
     style.height='auto'
   }
   if (record.kind==='demo-details') style.height='auto'
+  if (record.kind==='demo-datetime-local') {
+    const stacked=isCompactViewport()
+    record.host.toggleAttribute('data-wow-demo-stacked-date',stacked)
+    if (stacked) {
+      style.display='block'
+      style.width='min(100%, 320px)'
+      style.height='auto'
+    }
+  }
   if (record.kind==='demo-media') {
     const audio=record.el.localName==='audio'
     style.height='auto'
@@ -2113,6 +2151,7 @@ function scan() {
     isSiteHeaderSource(el) || !!el.closest('[data-wow-github-original-dialog],[data-wow-github-querybox-source],.site-header'))
   scanTips()
   scanGenericControls()
+  demoContent.sync(ownedDemo(),isCompactViewport())
 }
 function scanSiteAdapters() {
   syncBingPage()
@@ -2195,6 +2234,7 @@ function invalid(event) {
 function enable() {
   theme.value = bingPageKind() ? bingSiteTheme() : siteTheme(themePreference.matches)
   enabled = true
+  writeViewportLayout()
   installFonts()
   const protectedSheet = new CSSStyleSheet()
   protectedSheet.replaceSync('['+MARK+']{opacity:0!important;pointer-events:none!important;transition:none!important;animation:none!important}['+MARK+']:not(['+MEASURE+']){position:absolute!important;width:1px!important;height:1px!important;margin:0!important;padding:0!important;clip-path:inset(50%)!important;overflow:hidden!important;}['+SCROLL_MARK+']{scrollbar-width:none!important;scrollbar-color:transparent transparent!important;}['+SCROLL_MARK+']::-webkit-scrollbar{display:none!important;}' + '['+mirrorMarker+']{visibility:hidden!important;pointer-events:none!important}['+pseudoMarker+'=before]::before,['+pseudoMarker+'=after]::after,['+pseudoMarker+'=both]::before,['+pseudoMarker+'=both]::after{content:none!important;visibility:hidden!important}' + '#catalog-search-form:has(>[data-wow-own-query])>#catalog-search-submit{display:none!important}' + bingScopeCss + bingPagerCss + bingSurfaceCss + newsCss + bingRelatedCss + bingPaaCss + githubNavCss + dashboardMenuCss + dashboardSplitCss + dashboardTitleCss + githubRailCss + githubActivityGraphicCss + githubTreeCss + githubFileCss + githubToolbarCss + siteMenuTriggerCss + learnCss + learnMenuCss + siteHeaderCss + githubSearchCss + githubInfoCss + githubLanguagesCss + githubQueryCss + githubAvatarCss + githubLoadingCss + githubFooterCss + githubCookieDialogCss + githubGlobalCss + inlineNewsCss + readMoreCss + bingFooterCss + bingSuggestionsCss + summaryCopyCss + bingOverviewCss + bingPortraitCss + siteFieldRootCss)
@@ -2220,6 +2260,7 @@ function enable() {
   } })
   mountApp = renderer.createApp({
     setup: () => () => [
+      ...demoContent.render(Teleport),
       ...visible.value.map(r => h(Teleport, { key: r.el, to: r.mount }, [render(r)])),
       bingSelector.render(Teleport),
       bingPager.render(Teleport),
@@ -2253,6 +2294,7 @@ function enable() {
 
       ...bingInlineNews.render(Teleport),
       h(Teleport, { to: overlay.mount }, [
+        visible.value.some(record => record.kind === 'demo-media') ? h(ToolTipService) : null,
         ...scrollViews.value.map(renderScrollBar),
         tipOpen.value?h(ToolTip, {
           Content: tipGlyph.value || tipRich.value ? undefined : tipText.value, Placement:tipPlacement.value,
@@ -2276,7 +2318,8 @@ function enable() {
   document.addEventListener('load',iconLoaded,true)
   document.addEventListener('reset', queueScan, true)
   window.addEventListener('scroll', scrollSignal, { capture: true, passive: true })
-  window.addEventListener('resize', queueLayout, { passive: true })
+  window.addEventListener('resize', viewportChanged, { passive: true })
+  touchInput.addEventListener('change',viewportChanged)
   document.fonts?.addEventListener('loadingdone', queueLayout)
   window.addEventListener('popstate', queueScan)
   window.addEventListener('pageshow', queueScan)
@@ -2352,6 +2395,7 @@ function queueScan() {
 }
 function disable() {
   enabled = false
+  delete document.documentElement.dataset.wowViewportLayout
   document.documentElement.removeAttribute('data-wow-bing-near-end')
   observer?.disconnect()
   if (scanFrame) cancelAnimationFrame(scanFrame)
@@ -2364,7 +2408,8 @@ function disable() {
   document.removeEventListener('load',iconLoaded,true)
   document.removeEventListener('reset', queueScan, true)
   window.removeEventListener('scroll', scrollSignal, true)
-  window.removeEventListener('resize', queueLayout)
+  window.removeEventListener('resize', viewportChanged)
+  touchInput.removeEventListener('change',viewportChanged)
   document.fonts?.removeEventListener('loadingdone', queueLayout)
   window.removeEventListener('popstate', queueScan)
   window.removeEventListener('pageshow', queueScan)
@@ -2414,6 +2459,7 @@ function disable() {
   bingQuery.reset()
   siteFieldRoots.reset()
   mountApp?.unmount()
+  demoContent.reset()
   for (const record of [...records.values()]) unregister(record)
   visible.value = []
   anchor?.remove()
@@ -2455,7 +2501,7 @@ function disable() {
 }
 function getStatus() {
   const bing = bingSurfaces.current.value.length + bingRelated.current.value.length + bingPaa.current.value.length + bingInlineNews.current.value.length + Number(!!bingSelector.current.value) + Number(!!bingPager.current.value) + Number(!!document.querySelector('[data-wow-bing-query]'))
-  return { enabled, count: records.size + siteFieldRoots.count() + bing + githubNav.current.value.length + githubRail.current.value.length + githubFiles.current.value.length + githubToolbar.current.value.length + siteMenuTrigger.current.value.length + learnControls.current.value.length + siteHeader.current.value.length + githubInfo.current.value.length }
+  return { enabled, layout:viewportLayout(), count: records.size + siteFieldRoots.count() + bing + githubNav.current.value.length + githubRail.current.value.length + githubFiles.current.value.length + githubToolbar.current.value.length + siteMenuTrigger.current.value.length + learnControls.current.value.length + siteHeader.current.value.length + githubInfo.current.value.length }
 }
 function toggle() {
   if (enabled) disable()
@@ -2472,7 +2518,7 @@ function extensionUI(isDemo) {
   const host = document.querySelector('#app')
   host.replaceChildren(shadow.host)
   if (!isDemo) {
-    document.body.style.cssText = 'margin:0;width:365px;color-scheme:light dark'
+    document.body.style.cssText = 'margin:0;inline-size:365px;max-inline-size:100vw;color-scheme:light dark;text-size-adjust:100%;-webkit-text-size-adjust:100%'
   }
   themePreference.addEventListener('change', () => {
     theme.value = themePreference.matches ? 'dark' : 'light'
@@ -2481,6 +2527,17 @@ function extensionUI(isDemo) {
   const app = createApp({
     setup() {
       const status = ref(null)
+      const compact=ref(isCompactViewport())
+      if (isDemo) {
+        const updateDemoLayout=()=>{
+          compact.value=isCompactViewport()
+          shadow.host.toggleAttribute('data-wow-demo-ui-mobile',compact.value)
+          document.getElementById('demo-catalog').dataset.wowDemoLayout=viewportLayout()
+        }
+        updateDemoLayout()
+        compactWidth.addEventListener('change',updateDemoLayout)
+        touchInput.addEventListener('change',updateDemoLayout)
+      }
       const toggleRevision=ref(0)
       const working = ref(false)
       const message = ref('')
@@ -2504,6 +2561,12 @@ function extensionUI(isDemo) {
         working.value = true
         message.value = ''
         try {
+          // PUA glyphs have no ordinary-font fallback. Wait for the bundled
+          // Gallery face before replacing the demo, including on a cold load.
+          if (isDemo && desired) {
+            installFonts()
+            await Promise.all([...fontFaces].map(font=>font.load()))
+          }
           status.value = isDemo ? toggle() : await sendToCurrentPage('set-site-enabled',desired)
         } catch {
           toggleRevision.value++
@@ -2511,10 +2574,12 @@ function extensionUI(isDemo) {
         } finally { working.value = false }
       }
       onMounted(refresh)
-      return () => h(StackPanel, { class: 'wow-action-panel', Spacing: 9 }, { default: () => [
-        h(TextBlock, { class:'wow-panel-title', Text:'WinUI on Web', FontWeight:'SemiBold', TextWrapping:'Wrap' }),
-        h(TextBlock, { Text:zh ? '普通网页默认自动替换，可按网站关闭。' : 'Replacement is automatic. You can turn it off per website.', TextWrapping:'Wrap' }),
-
+      return () => {
+        const intro = () => [
+        h(TextBlock, { class:'wow-panel-title', Text:'WinUI on Web', ...(isDemo ? {FontSize:22} : {}), FontWeight:'SemiBold', TextWrapping:'Wrap' }),
+        h(TextBlock, { Text:isDemo ? (zh?'切换开关，在同一页对照原生 HTML 和 WinUI 控件。':'Use the switch to compare native HTML and WinUI controls.') : zh ? '普通网页默认自动替换，可按网站关闭。' : 'Replacement is automatic. You can turn it off per website.', TextWrapping:'Wrap' }),
+        ]
+        const actions = () => [
         status.value?.nativeWinUI ? h(TextBlock,{Text:zh ? '此页已使用 WinUI on Web，扩展不重复替换。' :
           'This page already uses WinUI on Web. Replacement is skipped.',TextWrapping:'Wrap'}) :
         h(ToggleSwitch, { Header:zh?'在此网站替换控件':'Replace controls on this site',
@@ -2527,7 +2592,10 @@ function extensionUI(isDemo) {
         ...(!isDemo?mappings:[]).map(([type,component]) => h(TextBlock,{class:'mapping-row',Text:type+' → '+component,TextWrapping:'Wrap'})),
         !isDemo ? h(Button,{Style:'AccentButtonStyle',FontSize:'var(--winui-font-Body-size,14px)',Content:zh?'打开示例页':'Open test page',
           onClick:()=>{void chrome.tabs.create({url:chrome.runtime.getURL('demo.html')}).catch(setUnavailable)}}) : null,
-      ] })
+        ]
+        return isDemo ? renderDemoHeader({intro,actions,compact:compact.value}) :
+          h(StackPanel, { class:'wow-action-panel', Spacing:9 }, {default:()=>[...intro(),...actions()]})
+      }
     },
   })
   // Full package is installed and registered inside the extension, not inside a site's global Vue app.

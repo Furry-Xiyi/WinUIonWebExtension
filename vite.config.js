@@ -20,6 +20,10 @@ const wowExtensionQueryAll = selector => {
 };
 const wowExtensionTarget = event => {
           const target = event?.target;
+          if (target?.hasAttribute?.('data-wow-bridge-overlay')) {
+            const inner = event.composedPath?.()[0];
+            if (inner?.closest?.('.win-media-volume-panel,.win-tooltip')) return inner;
+          }
           return target?.hasAttribute?.('data-wow-bridge-shell') ? event.composedPath?.()[0] ?? target : target;
         };
         const wowExtensionFocus = () => {
@@ -34,6 +38,25 @@ const wowMediaButtonHit = (button, x, y) => {
   // At document level, a click inside our player is retargeted to its host.
   // Keep the original obscured-control guard when anything else is on top.
   return hit === root.host ? root.elementFromPoint(x, y) : hit;
+};
+const wowLocalDemoMedia = video => location.protocol === 'chrome-extension:' &&
+  video?.getRootNode()?.host?.hasAttribute('data-wow-bridge-shell') &&
+  /^(?:data:|blob:|chrome-extension:)/.test(video.currentSrc || video.src);
+const wowMediaTooltipRoots = doc => [
+  ...doc.querySelectorAll('[data-wow-site-kind="demo-media"],[data-wow-bridge-overlay]')
+].map(host=>host.shadowRoot).filter(Boolean);
+const wowTooltipListeners = new WeakMap();
+const wowListenMediaTooltip = (doc, type, handler, add) => {
+  if (add) {
+    const roots = wowMediaTooltipRoots(doc);
+    const targets = type === 'keydown' || type === 'pointermove' ? [doc] : roots;
+    wowTooltipListeners.set(handler, new Map(wowTooltipListeners.get(handler)).set(type, targets));
+    for (const target of targets) target.addEventListener(type, handler, true);
+  } else {
+    const events = wowTooltipListeners.get(handler);
+    for (const target of events?.get(type) ?? []) target.removeEventListener(type, handler, true);
+    events?.delete(type);
+  }
 };
         `
         // Only opted-in site subitems ask their owning web menu to open/close.
@@ -54,6 +77,21 @@ const wowMediaButtonHit = (button, x, y) => {
         if ([...code.matchAll(popupTheme)].length !== 1) throw new Error('Review the pinned WinUI popup theme resolver')
         const appBarHit = /document\.elementFromPoint\((\w+)\.clientX, \1\.clientY\)(;\s*(?:if \(!\w+ \|\| !|[^\n]+?!!)(\w+)\.value\??\.contains\()/g
         if ([...code.matchAll(appBarHit)].length!==2) throw new Error('Review the pinned MediaPlayer AppBarButton hit test')
+        // The demo ships offline media, not a URL the receiver can fetch.
+        // Keep normal RemotePlayback intact; do not request new site permissions.
+        const castGate = /(if \(\w+\?\.features\?\.\(\)\.includes\("remote-playback"\)[^\n]*\) )(\w+)( = "text\.casting-permission-denied";)/
+        const castVideo = /let \w+ = (\w+)\.remote;\s*if \(\w+\?\.prompt\) try/
+        const videoName = code.match(castVideo)?.[1]
+        if (!castGate.test(code) || !videoName) throw new Error('Review the pinned MediaPlayer remote playback handler')
+        code = code.replace(castGate, 'if (wowLocalDemoMedia('+videoName+')) $2 = "text.wow-local-demo-cast"; else $&')
+          .replace('"text.casting-permission-denied": "Casting permission was denied.",', '"text.wow-local-demo-cast": "This offline sample plays locally only. Try casting a supported online video from a regular browser tab.", $&')
+          .replace(/"text\.casting-permission-denied": "投放权限被拒绝。",/, '"text.wow-local-demo-cast": "这是离线示例，只能本地播放。请在普通网页中用支持投放的在线视频测试。", $&')
+        // Moving between siblings in a shadow tree never reaches the document's
+        // pointerover/out listeners. Keep the stock service and listen where the
+        // buttons actually live, including the volume Flyout's overlay.
+        const tipListeners = /(for \(let \[(\w+), (\w+)\] of Object\.entries\(\w+\)\)) (\w+)\.(add|remove)EventListener\(\2, \3, !0\);(?=\s*\w+\.(?:add|remove)EventListener\("blur",)/
+        if ([...code.matchAll(new RegExp(tipListeners,'g'))].length!==2) throw new Error('Review the pinned ToolTipService listeners')
+        code = code.replace(new RegExp(tipListeners,'g'),(_all,loop,type,handler,doc,method)=>loop+' wowListenMediaTooltip('+doc+', '+type+', '+handler+', '+(method==='add')+');')
         return bridge + code.replace(popupTheme, '$2 ?? $3.value').replace(listener, '$1.getRootNode().$2(au, e, !0)')
           .replace(appBarHit, 'wowMediaButtonHit($3.value, $1.clientX, $1.clientY)$2')
           .replace(/\bdocument\.activeElement\b/g, 'wowExtensionFocus()')
