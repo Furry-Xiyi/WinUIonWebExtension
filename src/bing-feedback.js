@@ -1,4 +1,4 @@
-const footer = ':is(.fdbk_thmb_root,[id^=fdbk_thmb],.b_wpt_footer,.b_gobig_feedback,.acf-feedback,.b_acf_feedback)'
+const footer = ':is(.fdbk_thmb_root,[id^=fdbk_thmb],.b_wpt_footer,.b_gobig_feedback,.acf-feedback,.b_acf_feedback,.b_genserp_container .gs_acffb)'
 const action = ':is(button,[role=button],a.thumb,a[id^=thumb_])'
 const legacy = ':is(.thumb_y,.thumb_n,[id^=thumb_f],[id^=thumb_t]:not([id^=thumb_tum]),[id^=thumb_positive])'
 const answer = ':is(#b_results,.developer_answercard_wrapper,.dev_ac_wrapper_RichDevAnchor_AC,.b_wpt_container)'

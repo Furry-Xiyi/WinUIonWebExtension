@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "WinUI on Web 控件替换器",
-  "version": "0.3.122",
+  "version": "0.3.129",
   "description": "__MSG_extensionDescription__",
   "default_locale": "en",
   "permissions": [

@@ -105,6 +105,39 @@ export function createMenuBody(entry) {
   const state=shallowRef(null)
   const armed=shallowRef(false)
   let api=null, masked=null, bypass=null, generation=0, closingGeneration=-1, observer=null, activeBranch=null
+  let geometry = null, geometryFrame = 0, geometryResize = null, lastOffset = null
+  function sourceOffset(menu, anchor) {
+    const original=menu.getBoundingClientRect(), bounds=anchor.getBoundingClientRect()
+    return {X:original.left-bounds.left,Y:original.top-bounds.top}
+  }
+  function queuePosition() {
+    if (geometryFrame || !state.value) return
+    const id=generation
+    geometryFrame=requestAnimationFrame(()=>{
+      geometryFrame=0
+      const menu=state.value?.menu, anchor=entry.menuAnchor()
+      if (id!==generation || !api?.IsOpen || !menu?.isConnected || !anchor?.isConnected ||
+          entry.node.getAttribute('aria-expanded')!=='true') return
+      const point=sourceOffset(menu,anchor)
+      if (lastOffset && Math.abs(lastOffset.X-point.X)<0.5 && Math.abs(lastOffset.Y-point.Y)<0.5) return
+      lastOffset=point
+      // An already-open package MenuFlyout updates its placement without
+      // replaying opening events or affecting the focused item.
+      void api.ShowAt(anchor,{Position:point})
+    })
+  }
+  function observePosition(menu) {
+    geometry=new AbortController()
+    const signal=geometry.signal
+    const refresh=()=>sync({menu,expanded:entry.node.getAttribute('aria-expanded')==='true'})
+    geometryResize=new ResizeObserver(refresh)
+    geometryResize.observe(menu)
+    geometryResize.observe(entry.node)
+    window.addEventListener('resize',refresh,{signal})
+    document.addEventListener('scroll',queuePosition,{capture:true,passive:true,signal})
+    window.visualViewport?.addEventListener('resize',refresh,{signal})
+    window.visualViewport?.addEventListener('scroll',queuePosition,{passive:true,signal})
+  }
   function unmask() {
     if (!masked) return
     const {menu,aria}=masked
@@ -119,6 +152,10 @@ export function createMenuBody(entry) {
     ++generation
     observer?.disconnect()
     observer=null
+    geometry?.abort();geometry=null
+    geometryResize?.disconnect();geometryResize=null
+    if (geometryFrame) cancelAnimationFrame(geometryFrame)
+    geometryFrame=0;lastOffset=null
     activeBranch=null
     unmask()
     state.value=null
@@ -156,8 +193,8 @@ export function createMenuBody(entry) {
         if (id!==generation || !api || !menu.isConnected) return
         const anchor=entry.menuAnchor()
         if (!anchor) {clear();return}
-        const original=menu.getBoundingClientRect(), bounds=anchor.getBoundingClientRect()
-        await api.ShowAt(anchor,{Position:{X:original.left-bounds.left,Y:original.top-bounds.top}})
+        lastOffset=sourceOffset(menu,anchor)
+        await api.ShowAt(anchor,{Position:lastOffset})
       })
       entry.menuOpened=()=>{
         if (id!==generation || !menu.isConnected || entry.node.getAttribute('aria-expanded')!=='true' || !readItems(menu)) {
@@ -174,10 +211,12 @@ export function createMenuBody(entry) {
         menu.setAttribute('aria-hidden','true')
         menu.setAttribute(hiddenMenu,'')
         presenter.setAttribute('aria-label',menu.getAttribute('aria-label')||entry.state.value.aria)
+        observePosition(menu)
         if (index>=0) presenter.querySelector('.wow-menu-row-'+index)?.focus({preventScroll:true})
       }
     } else if (old.width!==data.width || data.items.length!==old.items.length ||
       !sameRows(data.items,old.items)) state.value={...data,menu}
+    queuePosition()
   }
   function dismiss() {
     const current=state.value

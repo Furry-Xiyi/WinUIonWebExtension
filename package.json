@@ -1,6 +1,6 @@
 {
   "name": "winuionweb-extension",
-  "version": "0.3.122",
+  "version": "0.3.129",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,7 +9,7 @@
   "dependencies": {
     "qrcode-generator": "2.0.4",
     "vue": "3.5.47",
-    "winuionweb": "https://github.com/Furry-Xiyi/WinUIonWeb/releases/download/v2026.1215.1.0/winuionweb-2026.1215.1.tgz"
+    "winuionweb": "https://github.com/Furry-Xiyi/WinUIonWeb/releases/download/v2026.1215.3.0/winuionweb-2026.1215.3.tgz"
   },
   "devDependencies": {
     "vite": "8.0.8"

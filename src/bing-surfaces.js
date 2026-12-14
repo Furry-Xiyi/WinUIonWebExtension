@@ -1,11 +1,12 @@
-import { h, shallowRef } from 'vue'
+import { computed, h, shallowRef } from 'vue'
 import { Border, Grid, ComboBox, PersonPicture, TextBlock, FontIcon, StackPanel } from 'winuionweb'
 import { bingAccountCss, bingAccountShadowCss, mountBingAccount, watchBingAccountTrigger } from './bing-account.js'
 import { newsArticleCards, newsFilters } from './bing-news.js'
+import { addFlowSurfaces, createBingFlow, flowCss, flowShadowCss } from './bing-flow.js'
 import { overviewRoot } from './bing-overview.js'
 import bingCss from './bing.css?inline'
 
-export const bingSurfaceCss = bingCss + bingAccountCss + `
+export const bingSurfaceCss = bingCss + flowCss + bingAccountCss + `
 [data-wow-bing-page=results] :is(.wr_fav,.sb_tween_favicon):has(> [data-wow-bing-icon]) {position:relative}
 [data-wow-bing-page=results] :is(.wr_fav,.sb_tween_favicon):has(> [data-wow-bing-icon=ready]) .siteicon {opacity:0}
 [data-wow-bing-icon]:not([data-wow-bing-icon=ready]) {visibility:hidden}
@@ -20,7 +21,7 @@ const CARD = 'data-wow-bing-surface'
 const HOST = 'data-wow-bing-surface-host'
 const GRID = 'data-wow-bing-columns'
 
-export const bingSurfaceShadowCss = bingAccountShadowCss + `
+export const bingSurfaceShadowCss = flowShadowCss + bingAccountShadowCss + `
 :host([data-wow-bing-icon]) .wow-bridge-scope{display:flex}
 :host([data-wow-bing-control=related][data-wow-bridge-sized]) .wow-bridge-scope>.win-btn{
   height:auto!important;min-height:var(--wow-native-height)!important
@@ -75,11 +76,33 @@ export const bingSurfaceShadowCss = bingAccountShadowCss + `
 @media(max-width:500px){:host([data-wow-bing-wordmark]) .win-stack-panel>.win-text-block{display:none}}
 `
 
+// Bing captures a desktop-sized placeholder before the live header finishes
+// wrapping. Remember only the expanded height, never the floating toolbar's.
+function trackHeaderFlow(header) {
+  const body = header.closest('body')
+  if (!body) return
+  const property = '--wow-bing-flow-height'
+  const measure = () => {
+    if (!header.isConnected || body.classList.contains('b_pinhead')) return
+    const height = header.getBoundingClientRect().height
+    if (height > 0 && body.style.getPropertyValue(property) !== height+'px')
+      body.style.setProperty(property,height+'px')
+  }
+  const observer = new ResizeObserver(measure)
+  observer.observe(header)
+  return () => {
+    observer.disconnect()
+    body.style.removeProperty(property)
+    header.removeAttribute('data-wow-bing-compact')
+  }
+}
+
 // Retain the original nodes, including Bing's delegated actions, live images
 // and complex HTML. Only layout and the card surfaces belong to the extension.
 export function createBingSurfaces({makeScope,shell}) {
   const current = shallowRef([])
   const entries = new Map()
+  const flow=createBingFlow(makeScope)
   let columns, stopAccountTrigger
 
   function detach(node) {
@@ -97,6 +120,7 @@ export function createBingSurfaces({makeScope,shell}) {
       }
       columns = null
     }
+    entry.stopFlow?.()
     entry.account?.reset()
     node.removeAttribute(CARD)
     node.removeAttribute('data-wow-bing-account-static')
@@ -104,6 +128,7 @@ export function createBingSurfaces({makeScope,shell}) {
     entries.delete(node)
   }
   function reset() {
+    flow.reset()
     stopAccountTrigger?.()
     stopAccountTrigger = undefined
     for (const node of entries.keys()) detach(node)
@@ -156,6 +181,7 @@ export function createBingSurfaces({makeScope,shell}) {
     return [...new Set(panels)].filter(panel=>!panels.some(other=>other!==panel && other.contains(panel)))
   }
   function sync(kind) {
+    flow.sync(kind==='results')
     if (!kind) { if (entries.size || stopAccountTrigger) reset(); return }
     stopAccountTrigger ??= watchBingAccountTrigger()
     const container = kind === 'results' && document.querySelector('#b_content')
@@ -178,6 +204,7 @@ export function createBingSurfaces({makeScope,shell}) {
     if (container) {
       add('#b_results .b_acf_card:has(> .developer_answercard_wrapper), #b_topw .b_acf_card:has(.rd_summary_info)', 'summary')
       add('#b_results .developer_answercard_wrapper:not(.b_acf_card *)', 'summary')
+      addFlowSurfaces(add)
       add('#b_context .richrswrapper, #b_context .b_rrsr:not(.richrswrapper *)', 'side')
       add('#b_results > li.b_algo, #b_results > li.b_rs', 'result')
       add('#b_results .b_rcGbModCard.b_acf_card', 'tile')
@@ -186,6 +213,13 @@ export function createBingSurfaces({makeScope,shell}) {
 
     let changed = false
     for (const [node,entry] of entries) {
+      if (entry.stopFlow) {
+        // A hidden account row still reserves a full grid track on some pages.
+        const account = node.querySelector('#id_h')
+        const compact = document.body.classList.contains('b_pinhead') &&
+          (!account || getComputedStyle(account).visibility === 'hidden')
+        node.toggleAttribute('data-wow-bing-compact',compact)
+      }
       if (entry.kind === 'icon') {
         const icon = siteIcon(node)
         if (!icon) { detach(node); changed = true; continue }
@@ -241,6 +275,7 @@ export function createBingSurfaces({makeScope,shell}) {
       const icon = type === 'icon' && siteIcon(node)
       if (type === 'icon' && !icon) continue
       const scope = makeScope()
+      if (type === 'header' && kind === 'results') scope.stopFlow = trackHeaderFlow(node)
       if (icon) {
         scope.icon = icon
         scope.host.setAttribute(ICON,'')
@@ -270,7 +305,7 @@ export function createBingSurfaces({makeScope,shell}) {
     if (changed) current.value = [...entries.values()]
   }
   function render(Teleport) {
-    return current.value.map(({host,mount,kind,split,options,selected,account,icon}) => {
+    return [...flow.render(Teleport),...current.value.map(({host,mount,kind,split,options,selected,account,icon}) => {
       if(account)return account.render(Teleport)
       let control
       if (kind === 'grid') {
@@ -293,13 +328,13 @@ export function createBingSurfaces({makeScope,shell}) {
         ]})
       } else {
         control = h(Border,{
-          Width:'100%',Height:'100%',CornerRadius:['summary','overview','overview-panel'].includes(kind)?4:8,BorderThickness:1,
+          Width:'100%',Height:'100%',CornerRadius:['summary','overview','overview-panel','citation','gallery','video-list'].includes(kind)?4:8,BorderThickness:1,
           Background:'{ThemeResource CardBackgroundFillColorDefaultBrush}',
           BorderBrush:'{ThemeResource CardStrokeColorDefaultBrush}',IsHitTestVisible:false,
         })
       }
       return h(Teleport,{key:host,to:mount},[control])
-    })
+    })]
   }
-  return {sync,reset,render,current}
+  return {sync,reset,render,current:computed(()=>[...current.value,...flow.current.value])}
 }

@@ -27,6 +27,14 @@ const wowExtensionTarget = event => {
           while (node?.hasAttribute?.('data-wow-bridge-shell') && node.shadowRoot?.activeElement) node = node.shadowRoot.activeElement;
           return node;
         };
+const wowMediaButtonHit = (button, x, y) => {
+  const hit = document.elementFromPoint(x, y);
+  if (!button?.closest('.win-media-player-element,.win-media-volume-panel')) return hit;
+  const root = button.getRootNode();
+  // At document level, a click inside our player is retargeted to its host.
+  // Keep the original obscured-control guard when anything else is on top.
+  return hit === root.host ? root.elementFromPoint(x, y) : hit;
+};
         `
         // Only opted-in site subitems ask their owning web menu to open/close.
         // Fail closed on dependency layout changes; other WinUI subitems are unmodified.
@@ -44,7 +52,10 @@ const wowExtensionTarget = event => {
         // observer cannot see their scope change, so prefer our reactive theme.
         const popupTheme = /\b(\w+) \? (\w+) \?\? (\w+)\.value : \3\.value \?\? \2\b/g
         if ([...code.matchAll(popupTheme)].length !== 1) throw new Error('Review the pinned WinUI popup theme resolver')
+        const appBarHit = /document\.elementFromPoint\((\w+)\.clientX, \1\.clientY\)(;\s*(?:if \(!\w+ \|\| !|[^\n]+?!!)(\w+)\.value\??\.contains\()/g
+        if ([...code.matchAll(appBarHit)].length!==2) throw new Error('Review the pinned MediaPlayer AppBarButton hit test')
         return bridge + code.replace(popupTheme, '$2 ?? $3.value').replace(listener, '$1.getRootNode().$2(au, e, !0)')
+          .replace(appBarHit, 'wowMediaButtonHit($3.value, $1.clientX, $1.clientY)$2')
           .replace(/\bdocument\.activeElement\b/g, 'wowExtensionFocus()')
           .replace(/\bdocument\.body\.appendChild\(/g, '(wowExtensionOverlay()?.firstElementChild ?? document.body).appendChild(')
           .replace(/\bdocument\.querySelectorAll\(/g, 'wowExtensionQueryAll(')

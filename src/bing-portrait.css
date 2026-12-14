@@ -34,6 +34,12 @@
   [data-wow-bing-page] body.b_pinhead #b_header[data-wow-bing-surface=header] { inset-inline:0!important; width:100%!important; }
   [data-wow-bing-page] body.b_pinhead #b_header[data-wow-bing-surface=header] #sb_form { display:contents!important; }
   [data-wow-bing-page] body.b_pinhead #b_header[data-wow-bing-surface=header] #id_h { position:static!important; }
+  [data-wow-bing-page=results] body.b_pinhead #b_header[data-wow-bing-compact][data-wow-bing-surface=header] :is(#id_h,.b_logoArea) {
+    position:absolute!important;
+  }
+  [data-wow-bing-page=results] body.b_pinhead #b_header[data-wow-bing-compact] [data-wow-bing-search] {
+    grid-area:1/1/2/-1!important;
+  }
   /* Fallback for the header variant which loses its own interactive surface on resize. */
   [data-wow-bing-page]:not([data-wow-bing-page=home]) #b_header:not([data-wow-bing-surface]) #sb_form {
     display:flex!important; flex-wrap:wrap; gap:8px; width:100%!important; min-width:0!important;

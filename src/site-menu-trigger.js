@@ -2,6 +2,7 @@ import {h, nextTick, shallowRef} from 'vue'
 import {DropDownButton, SplitButton} from 'winuionweb'
 import {createMenuBody, siteMenuBodyCss} from './site-menu-body.js'
 import {siteButtonAppearance} from './site-controls.js'
+import {splitButtonPaletteCss} from './split-button-palette.js'
 
 const ariaTrigger = 'button[aria-haspopup="menu"][aria-controls][aria-expanded]'
 const bootstrapTrigger = 'button.dropdown-toggle[type=button][data-bs-toggle=dropdown][aria-expanded]'
@@ -38,15 +39,7 @@ export const siteMenuTriggerShadowCss = `
     position:absolute!important;inset:50% auto auto 50%!important;
     translate:-50% -50%;margin:0!important
   }
-  :host([${host}=split]) .win-split-root-grid {
-    background:var(--ButtonBackground)!important;
-    transition:background-color var(--fast-duration) var(--fast-out-slow-in)
-  }
-  :host([${host}=split]) .win-split-root-grid:hover {background:var(--ButtonBackgroundPointerOver)!important}
-  :host([${host}=split]) .win-split-root-grid:active {background:var(--ButtonBackgroundPressed)!important}
-  :host([${host}=split]) .win-split-button.is-disabled .win-split-root-grid {background:var(--ButtonBackgroundDisabled)!important}
-  :host([${host}=split]) :is(.win-split-primary-background,.win-split-secondary-background,.win-split-root-grid .win-button-content-presenter) {background:transparent!important}
-`
+` + splitButtonPaletteCss
 export const isSiteMenuTriggerSource = node => node.hasAttribute(source)
 
 
@@ -121,8 +114,11 @@ function readSplit(node,parent,menu) {
   const a=primary.getBoundingClientRect(), b=node.getBoundingClientRect(), ink=rangeBox(primary)
   if (a.width<40 || Math.abs(a.right-b.left)>1.1 || Math.abs(a.top-b.top)>1 ||
       Math.abs(a.height-b.height)>1 || ink.width+2>a.width || ink.height+2>a.height) return null
-  const font=fontFor(getComputedStyle(primary))
+  const css=getComputedStyle(primary)
+  const font=fontFor(css)
+  const appearance=siteButtonAppearance(primary,css)
   return {menu,parent,primary,label,aria,mainAria:accessible(primary),font,inkX:Math.max(0,ink.left-a.left),
+    palette:appearance.Kind==='link'?'standard':appearance.Kind,background:appearance.Background,foreground:appearance.Foreground,
     expanded:node.getAttribute('aria-expanded')==='true',disabled:isDisabled(node)}
 }
 
@@ -274,7 +270,12 @@ export function createSiteMenuTrigger({makeScope}) {
     return current.value.map(entry=>{
       const p=entry.state.value
       entry.mount.style.setProperty('--wow-menu-trigger-font',p.font)
-      if (p.primary) entry.mount.style.setProperty('--wow-menu-split-ink',p.inkX+'px')
+      if (p.primary) {
+        entry.mount.dataset.wowSplitPalette=p.palette
+        entry.mount.style.setProperty('--wow-menu-split-ink',p.inkX+'px')
+        entry.mount.style.setProperty('--wow-custom-fill',p.background??'')
+        entry.mount.style.setProperty('--wow-custom-text',p.foreground??'')
+      }
       const shared={Content:p.label,Padding:0,IsEnabled:!p.disabled,ref:control=>{if(control)wireAria(entry,p)}}
       const widget=p.primary?h(SplitButton,{
         ...shared,IsTabStop:false,role:'group',HorizontalContentAlignment:'Left',

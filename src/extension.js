@@ -24,6 +24,7 @@ import { bingFooterCss, bingFooterShadowCss } from './bing-footer.js'
 import { bindWinUITextHistory, createTextContextMenu } from './text-context-menu.js'
 import { createPageMenu } from './context-menu.js'
 import { readMoreSelector, isBingReadMore, placeBingReadMore, renderBingReadMore, readMoreCss, readMoreShadowCss } from './bing-readmore.js'
+import { isBingFlowSource } from './bing-flow.js'
 import { createBingInlineNews, isInlineNewsSource, inlineNewsCss, inlineNewsShadowCss } from './bing-inline-news.js'
 import { createGithubCookieDialog, githubCookieDialogCss, githubCookieDialogShadowCss, isGithubCookieDialogSource } from './github-cookie-dialog.js'
 import { createGithubFooter, githubFooterCss, githubFooterShadowCss, isGithubFooterSource } from './github-footer.js'
@@ -127,10 +128,13 @@ shellStyles.replaceSync('.wow-bridge-scope{--winui-font-Caption-size:calc(12px *
     ':host([data-wow-own-query]) .win-auto-suggest-box{display:flex;vertical-align:top}' +
   ':host([data-wow-site-kind=demo-popover]) .win-dropdown-button{width:100%!important;height:100%!important;min-width:0}'+
   ':host([data-wow-site-kind=demo-popover]) .win-dropdown-content-presenter{white-space:nowrap;overflow:visible}'+
+  ':host([data-wow-site-kind=demo-media]) :is(.win-media-player-element:not(:fullscreen),.win-media-player-surface,.win-media-transport-panel){border-radius:var(--OverlayCornerRadius,8px)!important}'+
+  ':host([data-wow-site-kind=demo-media]) .win-media-player-element:fullscreen .win-media-player-surface{border-radius:0!important}'+
   ':host([data-wow-audio-only]) :is(.win-media-player-element,.win-media-player-surface){display:block!important;background:transparent!important;aspect-ratio:auto!important;overflow:visible!important;height:auto!important}'+
   ':host([data-wow-audio-only]) .win-media-player-video{width:1px!important;height:1px!important;opacity:0;pointer-events:none}'+
   ':host([data-wow-audio-only]) .win-media-transport-controls{position:relative!important;inset:auto!important;opacity:1!important;display:block!important;height:auto!important}'+
   ':host([data-wow-audio-only]) .win-media-transport-panel{margin:0!important;width:100%!important;min-width:0!important;transform:none!important;pointer-events:auto!important}'+
+  ':host([data-wow-audio-only]) [data-template-part=CastButton]{display:none!important}'+
   siteShadowCss + siteFieldRootShadowCss + siteMenuTriggerShadowCss + dashboardMenuShadowCss + dashboardTitleShadowCss + dashboardSplitShadowCss + githubRailShadowCss + githubFooterShadowCss + githubCookieDialogShadowCss + githubNavShadowCss + githubTreeShadowCss + githubFileShadowCss + githubToolbarShadowCss + learnShadowCss + siteHeaderShadowCss + githubSearchShadowCss + githubInfoShadowCss + githubLanguagesShadowCss + githubQueryShadowCss + githubAvatarShadowCss + githubGlobalShadowCss + bingSearchActionShadowCss + bingScopeShadowCss + bingSurfaceShadowCss + newsShadowCss + bingRelatedShadowCss + bingPaaShadowCss + inlineNewsShadowCss + readMoreShadowCss + bingFooterShadowCss + bingSummaryShadowCss + summaryCopyShadowCss + bingOverviewShadowCss +
   '.wow-demo-tooltip-content{display:inline-flex;align-items:center;gap:6px}.wow-tooltip-rich{min-width:0;overflow-wrap:anywhere}.wow-tooltip-rich p{margin:0}.wow-tooltip-rich ul,.wow-tooltip-rich ol{margin:0;padding-inline-start:1.4em}'+
   '.wow-demo-datetime{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px;width:100%;height:100%}'+
@@ -253,8 +257,14 @@ function listOptions(el) {
 function suggestionsFor(el) {
   if (!el.list || !el.list.matches('datalist') || el.list.options.length>100) return null
   const text=el.value.toLocaleLowerCase()
-  return [...new Set([...el.list.options].filter(option=>!option.disabled&&option.value&&(option.label===option.value||!option.label))
-    .map(option=>option.value))].filter(value=>value.toLocaleLowerCase().includes(text))
+  const entries=new Map()
+  for (const option of el.list.options) {
+    const {value,label}=option
+    if (option.disabled || !value || !(value.toLocaleLowerCase().includes(text) || label.toLocaleLowerCase().includes(text))) continue
+    const display=label && label!==value ? label+' · '+value : value
+    entries.set(JSON.stringify([value,label]),{value,display})
+  }
+  return [...entries.values()]
 }
 function demoGlyph(el) {
   if (document.body?.dataset.wowReplacerView!=='demo' || !el.matches('button[data-wow-demo-icon]')) return undefined
@@ -1020,6 +1030,7 @@ function nativeSnapshot(el, type) {
     type==='editable-text'?[el.getAttribute('aria-readonly'),el.getAttribute('aria-placeholder'),el.getAttribute('aria-multiline')]:null,
     type==='demo-details'?el.open:null,type==='demo-media'?el.currentSrc||el.src:null,
     type==='progress' ? ['data-progress-state','data-status','low','high','optimum'].map(name=>el.getAttribute(name)) : null,
+    type==='suggestions' ? suggestionsFor(el) : null,
     ['select','listbox'].includes(type) ? [...el.options].map(o => [o.text, o.disabled, o.value, o.parentElement?.disabled,o.selected]) : null])
 }
 function reflect(event) {
@@ -1316,9 +1327,14 @@ function render(record) {
       })
     case 'suggestions': return h(AutoSuggestBox,{
       ...common,...searchSize,Text:el.value,ItemsSource:suggestionsFor(el)??[],
+      DisplayMemberPath:'display',TextMemberPath:'value',UpdateTextOnSelect:false,
       PlaceholderText:el.placeholder,MaxLength:el.maxLength>0?el.maxLength:0,IsEnabled:active&&!el.readOnly,
       'onUpdate:Text':value=>write(record,value),
-      onQuerySubmitted:()=>submitByEnter(el)
+      onQuerySubmitted:(_sender,{ChosenSuggestion})=>{
+        // A native datalist commits the picked option without submitting the form.
+        if (ChosenSuggestion) write(record,ChosenSuggestion.value,true)
+        else { commitChange(record); submitByEnter(el) }
+      }
     })
     case 'time': return h(TimePicker,{
       ...common,Width:'100%',Height:'100%',MinHeight:0,SelectedTime:Number.isFinite(el.valueAsNumber)?el.valueAsNumber:-1,
@@ -1382,8 +1398,8 @@ function render(record) {
     })
     case 'demo-output': return h(TextBlock,{Text:el.value,role:'status','aria-live':'polite'})
     case 'demo-media': return h(MediaPlayerElement,{
-      Source:el.currentSrc||el.src,AreTransportControlsEnabled:true,AutoPlay:false,
-      Width:'100%',Height:'100%',
+      Source:el.currentSrc||el.src,AreTransportControlsEnabled:true,AutoPlay:false,Width:'100%',
+      TransportControls:el.localName==='audio' ? {IsZoomButtonVisible:false,IsFullWindowButtonVisible:false} : undefined,
     })
     case 'demo-password': return h(PasswordBox,{
       ...common,Password:el.value,PlaceholderText:el.placeholder,MaxLength:Math.max(0,el.maxLength),
@@ -1596,7 +1612,7 @@ function applyLayout(record, layout) {
   if (record.kind==='demo-details') style.height='auto'
   if (record.kind==='demo-media') {
     const audio=record.el.localName==='audio'
-    style.height=audio?'auto':'180px'
+    style.height='auto'
     record.host.toggleAttribute('data-wow-audio-only',audio)
   }
   if (record.kind==='news-text') {
@@ -1828,6 +1844,7 @@ function syncBingSearch() {
 }
 const onQzone = () => /(?:^|\.)(?:qzone|qzs)\.qq\.com$/i.test(location.hostname)
 function preserveSiteControl(el) {
+  if (isBingFlowSource(el)) return true
   if (unstableGroups.has(el.parentElement)) return true
   if (isSiteFieldRootOwned(el)) return true
   if (ownedDemo() && el.id==='catalog-search-submit') return true
@@ -2293,7 +2310,7 @@ function enable() {
       if (target?.closest('[' + SHELL + '],[data-wow-bridge-overlay]')) return false
       if (change.type==='childList' && [...change.addedNodes,...change.removedNodes].every(node=>
         node instanceof Element && node.matches('['+SHELL+'],[data-wow-bridge-overlay]'))) return false
-      return change.type!=='characterData' || !!target?.closest('[role=tooltip],tool-tip,fluent-tooltip,label,['+MARK+'],#id_d,#id_hbfo,[data-wow-bing-account-flyout-source],'+summaryContainer)
+      return change.type!=='characterData' || !!target?.closest('option,datalist,[role=tooltip],tool-tip,fluent-tooltip,label,['+MARK+'],#id_d,#id_hbfo,[data-wow-bing-account-flyout-source],'+summaryContainer)
     })
     // Hide newly attached, linked tooltips in this mutation microtask,
     // before the browser paints, rather than in the deferred control scan.

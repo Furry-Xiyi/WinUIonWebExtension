@@ -55,7 +55,7 @@ if (demoCatalog) {
   updateSum()
 
   function makeDemoAudio() {
-    const rate = 8000, length = rate
+    const rate = 8000, length = rate * 3
     const buffer = new ArrayBuffer(44 + length * 2)
     const data = new DataView(buffer)
     const write = (offset, text) => { for (const [i,char] of Array.from(text).entries()) data.setUint8(offset+i,char.charCodeAt(0)) }

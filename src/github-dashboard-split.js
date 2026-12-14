@@ -31,14 +31,6 @@ export const dashboardSplitShadowCss=`
 .wow-dashboard-header-item .win-split-root-grid{width:100%!important;height:100%!important;grid-template-columns:minmax(0,1fr) 1px var(--wow-split-secondary)!important;grid-template-rows:minmax(0,1fr)!important}
 .wow-dashboard-header-item :is(.win-button-content-presenter,.win-hyperlink-content-presenter){padding:0!important;overflow:hidden;min-width:0!important}
 .wow-dashboard-header-item .win-split-secondary-button .win-button-content-presenter{visibility:hidden}
-/* Share one package Button fill across both hit targets. Painting the two
-   translucent SplitButton backgrounds over the root compounds the hover. */
-.wow-dashboard-header-item[data-wow-header-split] .win-split-root-grid{background:var(--ButtonBackground,var(--ControlFillColorDefaultBrush))!important;border-radius:var(--ControlCornerRadius,4px)}
-.wow-dashboard-header-item[data-wow-header-split] .win-split-root-grid:hover{background:var(--ButtonBackgroundPointerOver,var(--ControlFillColorSecondaryBrush))!important}
-.wow-dashboard-header-item[data-wow-header-split] .win-split-root-grid:active{background:var(--ButtonBackgroundPressed,var(--ControlFillColorTertiaryBrush))!important}
-.wow-dashboard-header-item[data-wow-header-split] :is(.win-split-primary-background,.win-split-secondary-background){background:transparent!important}
-.wow-dashboard-header-item[data-wow-header-split] .win-split-root-grid:not(:hover) .win-split-divider{background:transparent!important}
-.wow-dashboard-header-item[data-wow-header-split] :is(.win-split-primary-border,.win-split-secondary-border)::after{background:none!important}
 .wow-dashboard-top-content,.wow-dashboard-split-secondary{display:flex;gap:6px;align-items:center;justify-content:center;min-width:0;box-sizing:border-box;overflow:hidden}
 .wow-dashboard-header-item[data-wow-header-kind=picture]{cursor:pointer;border-radius:50%;outline-offset:2px}
 .wow-dashboard-header-item[data-wow-header-kind=picture]:focus-visible{outline:2px solid var(--FocusStrokeColorOuterBrush)}
@@ -283,7 +275,7 @@ export function createDashboardSplit({makeScope,openCopilot}){
             let children,activation
             if(u.special==='split'){
               const secondaryIcon=u.search?iconFor(u.secondary):copyDashboardSvg(u.secondary.querySelector(trailingIcon))
-              children=[h(SplitButton,{Width:'100%',Height:'100%',MinWidth:0,MinHeight:0,Padding:0,
+              children=[h(SplitButton,{Width:'100%',Height:'100%',MinWidth:0,MinHeight:0,Padding:0,IsEnabled:!u.disabled,
                 Flyout:{ShowAt:()=>{hideTip();if(u.secondary.isConnected)u.secondary.click()}},
                 'aria-label':u.name+' / '+u.secondaryName,'aria-expanded':u.secondary.getAttribute('aria-expanded')??undefined,onClick:invoke},{default:()=>contents(u)}),
                 h('span',{'aria-hidden':'true',class:'wow-dashboard-split-secondary'},secondaryIcon?[secondaryIcon]:[h(FontIcon,{Glyph:u.search?'\uE756':'\uE70D',FontSize:12})])]
@@ -321,7 +313,7 @@ export function createDashboardSplit({makeScope,openCopilot}){
             const kind=u.special||(toolbarIcon?'icon-button':undefined)
             return h('div',{key:renderKey(u),class:'wow-dashboard-header-item','data-wow-header-control':key(u.node), 'data-wow-header-kind':kind,...activation,
               ...(u.special==='divider'||u.special==='caption'?{}:{onPointermove:event=>scheduleTip(event,u),onPointerleave:hideTip,onPointercancel:hideTip,...(activation?.onClick?{}:{onClick:hideTip})}),
-              ...(u.special==='split'?{'data-wow-header-split':u.search?'search':'copilot'}:u.special==='dropdown'?{'data-wow-header-dropdown':'create'}:{}),style},children)
+              ...(u.special==='split'?{'data-wow-header-split':u.search?'search':'copilot','data-wow-split-palette':'standard'}:u.special==='dropdown'?{'data-wow-header-dropdown':'create'}:{}),style},children)
           }),
           tip.value?h(ToolTip,{PlacementTarget:tip.value.anchor,Placement:'Bottom',Content:tip.value.label,CornerRadius:4,IsOpen:true}):null
         ]}

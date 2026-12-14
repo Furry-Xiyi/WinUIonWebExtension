@@ -99,7 +99,10 @@
   width:calc(100% - 102px) !important;
 }
 [data-wow-bing-page] #b_header[data-wow-bing-surface] #fltIdtCon {right:0 !important;background:transparent !important}
-[data-wow-bing-page] #b_header[data-wow-bing-surface] [data-wow-bing-search] {
+[data-wow-bing-page] #b_header[data-wow-bing-surface] [data-wow-bing-search],
+/* Images and videos move the live form into a table cell while scrolling.
+   Keep the same AutoSuggestBox, its text metrics and trailing buttons there. */
+[data-wow-bing-page=media] #miniheader_searchbox #sb_form [data-wow-bing-search] {
   grid-area:2/1/3/-1;
   display:flex !important;
   align-items:center;
@@ -118,7 +121,7 @@
   overflow:visible !important;
   z-index:3;
 }
-[data-wow-bing-page] #b_header [data-wow-bing-query] {
+[data-wow-bing-page] :is(#b_header,#miniheader_searchbox) [data-wow-bing-query] {
   --wow-query-font:16px/22px "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
   --wow-query-inline-inset:11px;
   --wow-query-edit-height:38px;
@@ -127,7 +130,7 @@
   min-width:0;
   height:40px;
 }
-[data-wow-bing-page] #b_header [data-wow-bing-query] #sb_form_q {
+[data-wow-bing-page] :is(#b_header,#miniheader_searchbox) [data-wow-bing-query] #sb_form_q {
   margin:0 !important;
   padding:0 var(--wow-query-inline-inset) !important;
   box-sizing:border-box !important;
@@ -142,15 +145,15 @@
 }
 /* The normal search input fills the editing area. While composing, the
    library anchors a single intrinsic text line at the real frame's bottom. */
-[data-wow-bing-page] #b_header [data-wow-bing-query] #sb_form_q:not(.is-ime-anchor) {
+[data-wow-bing-page] :is(#b_header,#miniheader_searchbox) [data-wow-bing-query] #sb_form_q:not(.is-ime-anchor) {
   height:var(--wow-query-edit-height) !important;
 }
-[data-wow-bing-page] #b_header [data-wow-bing-search] :is(#sb_clt,.mic_cont,.sbi_b,#sb_search) {
+[data-wow-bing-page] :is(#b_header,#miniheader_searchbox) [data-wow-bing-search] :is(#sb_clt,.mic_cont,.sbi_b,#sb_search) {
   margin:0 !important;
   flex:none;
 }
-[data-wow-bing-page] #b_header [data-wow-bing-search] #sb_search { order:10;margin-right:4px !important; }
-[data-wow-bing-page] #b_header [data-wow-bing-search] :is(#sb_search,#sb_go_par,#sb_form_go):not([data-wow-bridge-native]) {
+[data-wow-bing-page] :is(#b_header,#miniheader_searchbox) [data-wow-bing-search] #sb_search { order:10;margin-right:4px !important; }
+[data-wow-bing-page] :is(#b_header,#miniheader_searchbox) [data-wow-bing-search] :is(#sb_search,#sb_go_par,#sb_form_go):not([data-wow-bridge-native]) {
   width:36px !important;
   height:32px !important;
   margin-block:0 !important;
@@ -159,19 +162,19 @@
 }
 /* The normal search input fills the editing area. While composing, the
    library anchors a single intrinsic text line at the real frame's bottom. */
-[data-wow-bing-page] #b_header [data-wow-bing-query] #sb_form_q:not(.is-ime-anchor) {
+[data-wow-bing-page] :is(#b_header,#miniheader_searchbox) [data-wow-bing-query] #sb_form_q:not(.is-ime-anchor) {
   height:var(--wow-query-edit-height) !important;
 }
-[data-wow-bing-page] #b_header [data-wow-bing-search] :is(#sb_clt,.mic_cont,.sbi_b,#sb_search) {
+[data-wow-bing-page] :is(#b_header,#miniheader_searchbox) [data-wow-bing-search] :is(#sb_clt,.mic_cont,.sbi_b,#sb_search) {
   position:relative !important;
   z-index:1;
 }
 [data-wow-bing-page] #b_header #est_switch:has([data-wow-bing-region]) :is(#est_cn,#est_en) {display:none !important}
 [data-wow-bing-page] #b_header [data-wow-bing-region] {display:block;width:110px;height:32px}
-[data-wow-bing-page] #b_header [data-wow-bing-search] #sb_form_q {text-indent:0 !important}
-[data-wow-bing-page] #b_header #sb_go_par:has([data-wow-bing-control=search-go]) #b_icon_spyglass {display:none !important}
+[data-wow-bing-page] :is(#b_header,#miniheader_searchbox) [data-wow-bing-search] #sb_form_q {text-indent:0 !important}
+[data-wow-bing-page] :is(#b_header,#miniheader_searchbox) #sb_go_par:has([data-wow-bing-control=search-go]) #b_icon_spyglass {display:none !important}
 /* Keep the visible replacement in the search row, not in the original input's baseline box. */
-[data-wow-bing-page] #b_header [data-wow-bing-search] :is(#sb_search,#sb_go_par):has([data-wow-bing-control=search-go]) {
+[data-wow-bing-page] :is(#b_header,#miniheader_searchbox) [data-wow-bing-search] :is(#sb_search,#sb_go_par):has([data-wow-bing-control=search-go]) {
   display:flex !important;
   align-items:center !important;
   justify-content:center !important;
@@ -182,7 +185,7 @@
   align-self:center !important;
   padding:0 !important;
 }
-[data-wow-bing-page] #b_header [data-wow-bing-search] #sb_go_par > [data-wow-bing-control=search-go] {
+[data-wow-bing-page] :is(#b_header,#miniheader_searchbox) [data-wow-bing-search] #sb_go_par > [data-wow-bing-control=search-go] {
   display:block !important;
   position:static !important;
   transform:none !important;
@@ -191,7 +194,7 @@
   width:36px !important;
   height:32px !important;
 }
-[data-wow-bing-page] #b_header [data-wow-bing-search] #sw_as {
+[data-wow-bing-page] :is(#b_header,#miniheader_searchbox) [data-wow-bing-search] #sw_as {
   position:absolute !important;
   top:100% !important;
   left:0 !important;
@@ -229,6 +232,9 @@
   padding:0 !important;
   box-sizing:border-box !important;
 }
+[data-wow-bing-page=results] body.b_pinhead[style*="--wow-bing-flow-height"] > .b_ph_placehold {
+  height:var(--wow-bing-flow-height) !important;
+}
 /* When Bing pins the search header, its original flow spacer drops our
    added top margin. Keep the document height stable through that switch. */
 [data-wow-bing-page=results] body.b_pinhead:has(#b_header[data-wow-bing-surface=header]) #b_content {
@@ -246,6 +252,9 @@
   min-width:0 !important;
   max-width:100% !important;
 }
+/* Bing mirrors the result height onto the desktop rail on scroll. Once
+   the package Grid stacks it below the results only its content takes space. */
+[data-wow-bing-page=results] [data-wow-bing-columns]:not([data-wow-bing-split]) > aside #b_context,
 [data-wow-bing-page=results] #b_mcw > aside #b_context {
   height:auto !important;
   min-height:0 !important;
@@ -309,6 +318,13 @@
   width:100% !important;
   margin:0 !important;
   box-sizing:border-box !important;
+}
+/* Some secondary answers bleed 20px past each edge of Bing's original
+   rail. Keep their padding inside the live column, including late inserts. */
+[data-wow-bing-page=results] #b_context > li.b_ans {
+  box-sizing:border-box !important;
+  margin-inline:0 !important;
+  max-width:100% !important;
 }
 [data-wow-bing-page=results] #b_context > li:has([data-wow-bing-surface=side]) {
   box-sizing:border-box !important;
@@ -400,13 +416,13 @@
   [data-wow-bing-page=dictionary] .content.b_cards .sidebar {margin:0 !important;max-width:100%}
 }
 @media (max-width:500px) {
-  [data-wow-bing-page] #b_header [data-wow-bing-search] {gap:2px !important}
+  [data-wow-bing-page] :is(#b_header,#miniheader_searchbox) [data-wow-bing-search] {gap:2px !important}
   [data-wow-bing-page=results] #b_mcw #b_topw:has(.wzc-day) {max-width:100% !important}
   [data-wow-bing-page=results] #b_mcw #b_topw .b_wpt_container:has(.wzc-day) {padding-inline:0 !important}
   [data-wow-bing-page=results] #b_mcw #b_topw .mgrid:has(.wzc-day) {min-width:0 !important}
 }
 @media(forced-colors:active) {
-  [data-wow-bing-page] #b_header [data-wow-bing-query] #sb_form_q:focus {outline:2px solid Highlight !important}
+  [data-wow-bing-page] :is(#b_header,#miniheader_searchbox) [data-wow-bing-query] #sb_form_q:focus {outline:2px solid Highlight !important}
 }
 [data-wow-bing-page=results] #b_content > main {display:block !important;min-width:0 !important;max-width:100% !important}
 [data-wow-bing-page=results] #b_results .b_algo :is(.tptxt,.tpmeta,.b_attribution,cite) {
@@ -417,6 +433,15 @@
 [data-wow-bing-page=results] #b_results .b_algo .b_tpcn > a {min-width:0}
 [data-wow-bing-page=results] #b_results .b_algo .tpic {flex:none}
 [data-wow-bing-page=results] #b_results .b_rcGbModCard {border-radius:8px !important}
+/* Image searches without a gallery use a separate 1040px message block. */
+[data-wow-bing-page=media] #b_content #dg_nr {
+  box-sizing:border-box !important;
+  min-width:0 !important;
+  max-width:100% !important;
+  height:auto !important;
+  padding-inline:clamp(16px, 8vw, 160px) !important;
+  overflow-wrap:anywhere;
+}
 [data-wow-bing-page=media] #b_content :is(#rfPane,#vm_c,#vm_res) {
   min-width:0 !important;
   max-width:100% !important;
@@ -470,6 +495,19 @@
   border:0 !important;
   border-radius:4px !important;
   box-shadow:none !important;
+}
+/* The compact answer header has its own desktop width. Follow the actual
+   answer column on both sides of the Grid breakpoint, keeping the original
+   text, inline citations, media and any disclosure controls in place. */
+[data-wow-bing-page=results] .b_genserp_container .gs_caphead[data-wow-bing-surface=summary],
+[data-wow-bing-page=results] .b_genserp_container .gs_caphead[data-wow-bing-surface=summary] :is(.gs_temp_content,.gs_caphead_main) {
+  box-sizing:border-box !important;
+  width:100% !important;
+  min-width:0 !important;
+  max-width:100% !important;
+}
+[data-wow-bing-page=results] .gs_caphead[data-wow-bing-surface=summary] .gs_text {
+  overflow-wrap:anywhere;
 }
 /* The decorative lower fade is independent from Bing’s clipped summary content. */
 [data-wow-bing-page=results] [data-wow-bing-surface=summary] .rdShadowClass {
